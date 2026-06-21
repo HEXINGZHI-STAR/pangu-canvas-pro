@@ -1,0 +1,146 @@
+{
+  "id": "proj_000006",
+  "name": "大奉打更人（参考项目）",
+  "nodes": [
+    {
+      "id": "node_input",
+      "type": "custom",
+      "position": {
+        "x": 80,
+        "y": 200
+      },
+      "data": {
+        "type": "input",
+        "title": "大奉打更人",
+        "description": "作者：卖报小郎君\n题材：仙侠探案\n轻松幽默，节奏明快\n\n首章预览：\n许七安一觉醒来，发现自己躺在牢里。\n\n\"我靠，什么情况？\"\n\n他摸了摸自己的脸，又掐了掐大腿，疼得龇牙咧嘴。\n\n穿越了？而且一穿越就进了大牢？\n\n根据原主的记忆，他是大奉王朝的一名捕快，因为卷入一起税银劫案而被抓了进来。\n\n\"税银劫案……\"许七安皱眉思索。\n\n这案子不简单啊，原主就是因为这个被冤入狱的。\n\n不行，我得想办法出去！\n\n他在牢房里踱步，脑子里快速梳理着案情。\n\n突然，他脑海中灵光一闪。\n\n\"等等，我好像有办法了……\"\n\n许七安的嘴角勾起一抹笑容，他知道该怎么为自己翻案了。",
+        "tags": [
+          "仙侠探案",
+          "卖报小郎君"
+        ]
+      }
+    },
+    {
+      "id": "node_char",
+      "type": "custom",
+      "position": {
+        "x": 360,
+        "y": 120
+      },
+      "data": {
+        "type": "character",
+        "title": "许七安",
+        "subtitle": "Xu Qi'an",
+        "gender": "男",
+        "role": "主角 / 捕快",
+        "description": "大奉王朝的一名捕快，因税银劫案被冤入狱。穿越者，性格机敏，擅长推理。",
+        "tags": [
+          "主角",
+          "捕快",
+          "穿越者"
+        ]
+      }
+    },
+    {
+      "id": "node_scene",
+      "type": "custom",
+      "position": {
+        "x": 360,
+        "y": 320
+      },
+      "data": {
+        "type": "scene",
+        "title": "大奉牢狱",
+        "sceneType": "室内",
+        "atmosphere": "压抑、紧迫",
+        "description": "阴暗潮湿的牢房，许七安醒来发现自己身陷囹圄，必须尽快理清税银案为自己翻案。",
+        "tags": [
+          "牢狱",
+          "开局"
+        ]
+      }
+    },
+    {
+      "id": "node_plot",
+      "type": "custom",
+      "position": {
+        "x": 640,
+        "y": 200
+      },
+      "data": {
+        "type": "plot",
+        "title": "税银劫案翻案",
+        "description": "主角穿越后被卷入税银劫案，凭借现代思维与推理能力，从牢房线索中找到翻案突破口。",
+        "tags": [
+          "主线",
+          "悬疑"
+        ]
+      }
+    },
+    {
+      "id": "node_chapter",
+      "type": "custom",
+      "position": {
+        "x": 920,
+        "y": 200
+      },
+      "data": {
+        "type": "chapter",
+        "title": "第一章 牢中破局",
+        "description": "许七安在牢中醒来，梳理税银案信息，找到翻案关键，为后续调查埋下伏笔。",
+        "tags": [
+          "开篇",
+          "钩子"
+        ]
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge_1",
+      "source": "node_input",
+      "target": "node_char",
+      "type": "custom",
+      "data": {
+        "type": "reference"
+      }
+    },
+    {
+      "id": "edge_2",
+      "source": "node_input",
+      "target": "node_scene",
+      "type": "custom",
+      "data": {
+        "type": "reference"
+      }
+    },
+    {
+      "id": "edge_3",
+      "source": "node_char",
+      "target": "node_plot",
+      "type": "custom",
+      "data": {
+        "type": "data"
+      }
+    },
+    {
+      "id": "edge_4",
+      "source": "node_scene",
+      "target": "node_plot",
+      "type": "custom",
+      "data": {
+        "type": "data"
+      }
+    },
+    {
+      "id": "edge_5",
+      "source": "node_plot",
+      "target": "node_chapter",
+      "type": "custom",
+      "data": {
+        "type": "data"
+      }
+    }
+  ],
+  "createdAt": 1,
+  "updatedAt": 1
+}
