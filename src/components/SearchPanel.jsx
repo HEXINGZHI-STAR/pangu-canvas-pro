@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Search, ExternalLink, Copy, Check, Loader2, BookOpen, History, Trash2, Bookmark, BookmarkCheck, Eye, X } from 'lucide-react'
 import { API_ENDPOINTS } from '../constants/api'
+import styles from './SearchPanel.module.css'
 
 export default function SearchPanel({ onClose, onInsert }) {
   const [query, setQuery] = useState('')
@@ -102,31 +103,31 @@ export default function SearchPanel({ onClose, onInsert }) {
   }
 
   return (
-    <div className="search-panel">
-      <div className="search-panel-header">
+    <div className={styles.searchPanel}>
+      <div className={styles.searchPanelHeader}>
         <div className="flex items-center gap-2">
           <BookOpen size={18} />
           <span className="font-medium">资料库</span>
         </div>
-        <button onClick={onClose} className="search-close-btn">
+        <button onClick={onClose} className={styles.searchCloseBtn}>
           ✕
         </button>
       </div>
 
-      <div className="search-input-wrapper">
-        <Search size={16} className="search-icon" />
+      <div className={styles.searchInputWrapper}>
+        <Search size={16} className={styles.searchIcon} />
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyPress={handleKeyPress}
           placeholder="搜索写作资料..."
-          className="search-input"
+          className={styles.searchInput}
         />
         <button
           onClick={handleSearch}
           disabled={!query.trim() || isSearching}
-          className="search-btn"
+          className={styles.searchBtn}
         >
           {isSearching ? (
             <Loader2 size={14} className="animate-spin" />
@@ -136,23 +137,23 @@ export default function SearchPanel({ onClose, onInsert }) {
         </button>
       </div>
 
-      <div className="search-tabs">
+      <div className={styles.searchTabs}>
         <button
-          className={`search-tab ${activeTab === 'search' ? 'search-tab-active' : ''}`}
+          className={`${styles.searchTab} ${activeTab === 'search' ? styles.searchTabActive : ''}`}
           onClick={() => setActiveTab('search')}
         >
           <Search size={14} />
           <span>搜索</span>
         </button>
         <button
-          className={`search-tab ${activeTab === 'history' ? 'search-tab-active' : ''}`}
+          className={`${styles.searchTab} ${activeTab === 'history' ? styles.searchTabActive : ''}`}
           onClick={() => setActiveTab('history')}
         >
           <History size={14} />
           <span>历史</span>
         </button>
         <button
-          className={`search-tab ${activeTab === 'favorites' ? 'search-tab-active' : ''}`}
+          className={`${styles.searchTab} ${activeTab === 'favorites' ? styles.searchTabActive : ''}`}
           onClick={() => setActiveTab('favorites')}
         >
           <Bookmark size={14} />
@@ -160,11 +161,11 @@ export default function SearchPanel({ onClose, onInsert }) {
         </button>
       </div>
 
-      <div className="search-results">
+      <div className={styles.searchResults}>
         {activeTab === 'search' && (
           <>
             {results.length === 0 ? (
-              <div className="search-empty">
+              <div className={styles.searchEmpty}>
                 {isSearching ? (
                   <Loader2 size={24} className="animate-spin mx-auto mb-2" />
                 ) : (
@@ -175,22 +176,22 @@ export default function SearchPanel({ onClose, onInsert }) {
                 )}
               </div>
             ) : (
-              <div className="search-results-list">
+              <div className={styles.searchResultsList}>
                 {results.map((result, index) => (
                   <div
                     key={index}
-                    className={`search-result-item ${selectedResult === index ? 'selected' : ''}`}
+                    className={`${styles.searchResultItem} ${selectedResult === index ? styles.selected : ''}`}
                     onClick={() => setSelectedResult(index)}
                   >
-                    <div className="search-result-header">
-                      <h4 className="search-result-title">{result.title}</h4>
-                      <div className="search-result-header-right">
+                    <div className={styles.searchResultHeader}>
+                      <h4 className={styles.searchResultTitle}>{result.title}</h4>
+                      <div className={styles.searchResultHeaderRight}>
                         <button
                           onClick={(e) => {
                             e.stopPropagation()
                             toggleFavorite(result)
                           }}
-                          className="search-action-btn"
+                          className={styles.searchActionBtn}
                           title={isFavorited(result.url) ? '取消收藏' : '收藏'}
                         >
                           {isFavorited(result.url) ? (
@@ -203,22 +204,22 @@ export default function SearchPanel({ onClose, onInsert }) {
                           href={result.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="search-result-link"
+                          className={styles.searchResultLink}
                         >
                           <ExternalLink size={12} />
                         </a>
                       </div>
                     </div>
-                    <p className="search-result-summary">{result.summary}</p>
-                    <div className="search-result-footer">
-                      <span className="search-result-source">{result.source}</span>
-                      <div className="search-result-actions">
+                    <p className={styles.searchResultSummary}>{result.summary}</p>
+                    <div className={styles.searchResultFooter}>
+                      <span className={styles.searchResultSource}>{result.source}</span>
+                      <div className={styles.searchResultActions}>
                         <button
                           onClick={(e) => {
                             e.stopPropagation()
                             handleCopy(result.summary, index)
                           }}
-                          className="search-action-btn"
+                          className={styles.searchActionBtn}
                           title="复制摘要"
                         >
                           {copiedId === index ? (
@@ -232,7 +233,7 @@ export default function SearchPanel({ onClose, onInsert }) {
                             e.stopPropagation()
                             handleInsert(result.summary)
                           }}
-                          className="search-action-btn search-action-insert"
+                          className={`${styles.searchActionBtn} ${styles.searchActionInsert}`}
                           title="插入到文档"
                         >
                           插入
@@ -247,25 +248,25 @@ export default function SearchPanel({ onClose, onInsert }) {
         )}
 
         {activeTab === 'history' && (
-          <div className="search-history">
+          <div className={styles.searchHistory}>
             {searchHistory.length === 0 ? (
-              <div className="search-empty">
+              <div className={styles.searchEmpty}>
                 <History size={32} className="mx-auto mb-2 opacity-50" />
                 <p>暂无搜索历史</p>
               </div>
             ) : (
               <>
-                <div className="search-history-header">
+                <div className={styles.searchHistoryHeader}>
                   <span>搜索历史</span>
-                  <button className="search-history-clear" onClick={clearHistory}>
+                  <button className={styles.searchHistoryClear} onClick={clearHistory}>
                     <Trash2 size={12} />
                   </button>
                 </div>
-                <div className="search-history-list">
+                <div className={styles.searchHistoryList}>
                   {searchHistory.map((item, idx) => (
                     <button
                       key={idx}
-                      className="search-history-item"
+                      className={styles.searchHistoryItem}
                       onClick={() => {
                         setQuery(item)
                         handleSearch()
@@ -282,29 +283,29 @@ export default function SearchPanel({ onClose, onInsert }) {
         )}
 
         {activeTab === 'favorites' && (
-          <div className="search-favorites">
+          <div className={styles.searchFavorites}>
             {favorites.length === 0 ? (
-              <div className="search-empty">
+              <div className={styles.searchEmpty}>
                 <Bookmark size={32} className="mx-auto mb-2 opacity-50" />
                 <p>暂无收藏资料</p>
               </div>
             ) : (
-              <div className="search-results-list">
+              <div className={styles.searchResultsList}>
                 {favorites.map((result, index) => (
                   <div
                     key={index}
-                    className={`search-result-item ${selectedResult === index ? 'selected' : ''}`}
+                    className={`${styles.searchResultItem} ${selectedResult === index ? styles.selected : ''}`}
                     onClick={() => setSelectedResult(index)}
                   >
-                    <div className="search-result-header">
-                      <h4 className="search-result-title">{result.title}</h4>
-                      <div className="search-result-header-right">
+                    <div className={styles.searchResultHeader}>
+                      <h4 className={styles.searchResultTitle}>{result.title}</h4>
+                      <div className={styles.searchResultHeaderRight}>
                         <button
                           onClick={(e) => {
                             e.stopPropagation()
                             toggleFavorite(result)
                           }}
-                          className="search-action-btn"
+                          className={styles.searchActionBtn}
                           title="取消收藏"
                         >
                           <BookmarkCheck size={12} className="text-yellow-500" />
@@ -313,22 +314,22 @@ export default function SearchPanel({ onClose, onInsert }) {
                           href={result.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="search-result-link"
+                          className={styles.searchResultLink}
                         >
                           <ExternalLink size={12} />
                         </a>
                       </div>
                     </div>
-                    <p className="search-result-summary">{result.summary}</p>
-                    <div className="search-result-footer">
-                      <span className="search-result-source">{result.source}</span>
-                      <div className="search-result-actions">
+                    <p className={styles.searchResultSummary}>{result.summary}</p>
+                    <div className={styles.searchResultFooter}>
+                      <span className={styles.searchResultSource}>{result.source}</span>
+                      <div className={styles.searchResultActions}>
                         <button
                           onClick={(e) => {
                             e.stopPropagation()
                             handleCopy(result.summary, index)
                           }}
-                          className="search-action-btn"
+                          className={styles.searchActionBtn}
                           title="复制摘要"
                         >
                           {copiedId === index ? (
@@ -342,7 +343,7 @@ export default function SearchPanel({ onClose, onInsert }) {
                             e.stopPropagation()
                             handleInsert(result.summary)
                           }}
-                          className="search-action-btn search-action-insert"
+                          className={`${styles.searchActionBtn} ${styles.searchActionInsert}`}
                           title="插入到文档"
                         >
                           插入
@@ -358,15 +359,15 @@ export default function SearchPanel({ onClose, onInsert }) {
       </div>
 
       {previewUrl && (
-        <div className="search-preview-overlay" onClick={() => setPreviewUrl(null)}>
-          <div className="search-preview" onClick={(e) => e.stopPropagation()}>
-            <div className="search-preview-header">
+        <div className={styles.searchPreviewOverlay} onClick={() => setPreviewUrl(null)}>
+          <div className={styles.searchPreview} onClick={(e) => e.stopPropagation()}>
+            <div className={styles.searchPreviewHeader}>
               <span>网页预览</span>
               <button onClick={() => setPreviewUrl(null)}>
                 <X size={14} />
               </button>
             </div>
-            <iframe src={previewUrl} className="search-preview-iframe" title="预览" />
+            <iframe src={previewUrl} className={styles.searchPreviewIframe} title="预览" />
           </div>
         </div>
       )}

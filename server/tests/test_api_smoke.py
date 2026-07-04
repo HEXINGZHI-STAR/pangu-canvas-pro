@@ -2,8 +2,8 @@
 盘古API冒烟测试 — 覆盖 main.py 和 engines.py 两个服务的关键端点。
 
 运行前确保服务已启动:
-  # 方式1: main.py (端口8008, DEMO模式)
-  DEMO_MODE=true python pangu_canvas_pro/server/main.py --port 8008
+    # 方式1: main.py (端口8005, DEMO模式)
+    DEMO_MODE=true python pangu_canvas_pro/server/main.py --port 8005
 
   # 方式2: engines.py (需要 FastAPI app 挂载)
   # 或使用 app/main.py 启动
@@ -233,8 +233,8 @@ def test_engine_agent_query():
     for url in urls:
         try:
             r = requests.post(url, json={
-                "task_type": "chat",
-                "payload": {"message": "测试"},
+        # 方式1: main.py (端口8005, DEMO模式)
+        # DEMO_MODE=true python pangu_canvas_pro/server/main.py --port 8005
             }, timeout=30)
             if r.status_code == 200:
                 data = r.json()

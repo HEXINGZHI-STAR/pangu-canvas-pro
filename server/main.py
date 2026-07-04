@@ -5871,10 +5871,36 @@ async def list_tool_categories():
 # ============ 健康检查 ============
 @app.get("/api/health")
 async def health_check():
-    """通用健康检查端点，返回各模块加载状态"""
+    """通用健康检查端点，返回各模块加载状态 + 降级追踪"""
     import platform
+
+    # 降级追踪状态（阶段2.1：降级可观测化）
+    degradation_status = None
+    try:
+        from pangu_core.degradation_tracker import get_degradation_tracker
+        tracker = get_degradation_tracker()
+        healthy, msg, details = tracker.health_status()
+        degradation_status = {
+            "healthy": healthy,
+            "message": msg,
+            "total_degradations": details.get("total_degradations", 0),
+            "layers_affected": details.get("layers_affected", []),
+            "components_affected": details.get("components_affected", []),
+            "recent_events": [
+                e.to_dict() for e in tracker.get_recent(5)
+            ] if tracker.has_degradations() else [],
+        }
+    except Exception as e:
+        degradation_status = {
+            "healthy": True,
+            "message": f"DegradationTracker 不可用: {e}",
+            "total_degradations": -1,
+        }
+
     return {
-        "status": "ok",
+        "status": "degraded" if (
+            degradation_status and not degradation_status.get("healthy", True)
+        ) else "ok",
         "service": "盘古画布 AI 代理服务",
         "version": "2.0.0",
         "python": platform.python_version(),
@@ -5885,6 +5911,7 @@ async def health_check():
             "guardrails": HAS_GUARDRAILS,
         },
         "demo_mode": DEMO_MODE,
+        "degradation": degradation_status,
     }
 
 
@@ -5894,7 +5921,7 @@ if __name__ == "__main__":
     import uvicorn
     
     parser = argparse.ArgumentParser()
-    parser.add_argument("--port", type=int, default=8008, help="Server port")
+    parser.add_argument("--port", type=int, default=8005, help="Server port")
     args = parser.parse_args()
     
     uvicorn.run(app, host="0.0.0.0", port=args.port)

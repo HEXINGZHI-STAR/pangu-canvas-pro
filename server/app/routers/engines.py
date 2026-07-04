@@ -1103,7 +1103,23 @@ def engine_health():
     except Exception as e:
         diagnosis = {"error": str(e)}
 
-    overall = "critical" if mock_leaks else ("degraded" if diagnosis and diagnosis.get("total_findings", 0) > 5 else "healthy")
+    # 降级追踪器状态
+    degradation_status = None
+    try:
+        from pangu_core.degradation_tracker import get_degradation_tracker
+        tracker = get_degradation_tracker()
+        is_healthy, health_msg, health_details = tracker.health_status()
+        degradation_status = {
+            "healthy": is_healthy,
+            "message": health_msg,
+            "total_events": health_details.get("total", 0),
+            "by_layer": health_details.get("by_layer", {}),
+            "recent_count": tracker.count_since(3600),
+        }
+    except Exception:
+        pass
+
+    overall = "critical" if mock_leaks else ("degraded" if degradation_status and not degradation_status["healthy"] else ("degraded" if diagnosis and diagnosis.get("total_findings", 0) > 5 else "healthy"))
 
     return {
         "status": overall,
@@ -1111,6 +1127,7 @@ def engine_health():
         "modules": modules_status,
         "mock_leaks": mock_leaks,
         "diagnosis": diagnosis,
+        "degradation": degradation_status,
         "degradation_note": (
             "检测到 mock 对象泄漏！请运行 pytest 后重启服务。"
             if mock_leaks else None

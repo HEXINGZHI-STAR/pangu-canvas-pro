@@ -205,7 +205,7 @@ register_engine("promptOptimizer", "Prompt优化", "9维度+趋势分析+约束�
 register_engine("narrative", "叙事引擎", "实体提取+英雄之旅+大五人格", "Compass",
                 "narrative", "pangu_core.narrative_engine", "NarrativeEngine")
 register_engine("plot", "剧情增强", "张力心电图+反转生成+分支探索", "Zap",
-                "narrative", "pangu_core.plot_enhancer", "PlotEnhancer")
+                "narrative", "pangu_core.plot_enhancer")
 register_engine("gate", "质量门禁", "5步门禁:记忆→一致性→风格→校稿→放行", "ShieldCheck",
                 "quality", "pangu_core.quality_gate", "QualityGate")
 register_engine("audit", "审计引擎", "规则审计+完整审计+去AI味", "ShieldAlert",
@@ -219,7 +219,7 @@ register_engine("fingerprint", "人类指纹", "AI原文对比学习", "Fingerpr
 register_engine("intrigue", "权谋引擎", "势力/网络/事件三层架构", "Network",
                 "special", "pangu_core.intrigue_engine", "IntrigueEngine")
 register_engine("drama", "短剧适配", "小说转拍摄脚本", "Film",
-                "special", "pangu_core.drama_adapter", "DramaAdapter")
+                "special", "pangu_core.drama_adapter")
 register_engine("bridge", "模板桥接", "跨引擎知识注册", "Layers",
                 "context", "pangu_core.template_bridge", "TemplateBridge")
 

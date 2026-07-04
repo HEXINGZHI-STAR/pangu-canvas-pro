@@ -106,7 +106,7 @@
 
 | 入口 | 行数 | 状态 | 端口 |
 |------|------|------|------|
-| `server/main.py` | 5880 | **当前主入口** | 8008 |
+| `server/main.py` | 5880 | **当前主入口** | 8005 |
 | `server/main_legacy.py` | ~4500 | 旧版遗留 | - |
 | `server/main_openwrite.py` | 2044 | 旧版遗留 | 8005 |
 | `server/start_server.py` | 4 | 启动脚本 | 8005 |

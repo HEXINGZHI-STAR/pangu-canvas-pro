@@ -1,6 +1,6 @@
 """
 ⚠️  DEPRECATED (2026-07-04): 此文件已废弃，不再维护。
-    所有功能已迁移到 main.py（端口 8008）。
+    所有功能已迁移到 main.py（端口 8005）。
     独有功能（FingerprintLearner、TemplateBridge、intrigue_engine）
     如仍需使用请迁移到 main.py。
     此文件将在下一版本中删除。

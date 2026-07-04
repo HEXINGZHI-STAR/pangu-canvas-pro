@@ -1,7 +1,7 @@
 """
 盘古画布 · 统一服务器配置
 ────────────────────────
-所有服务入口 (main.py / engines.py / app_v7) 共享的配置中心。
+所有服务入口（main.py / engines.py / app_v7）共享的配置中心。
 
 用法:
     from app.server_config import get_server_config
@@ -22,7 +22,7 @@ class ServerConfig:
 
     # === 网络 ===
     host: str = "0.0.0.0"
-    port: int = 8008
+    port: int = 8005
 
     # === 模式 ===
     demo_mode: bool = False
@@ -60,7 +60,7 @@ def get_server_config() -> ServerConfig:
     """从环境变量构建服务器配置。
 
     环境变量:
-        PANGU_PORT:       服务端口 (默认 8008)
+        PANGU_PORT:       服务端口 (默认 8005)
         PANGU_HOST:       绑定地址 (默认 0.0.0.0)
         DEMO_MODE:        演示模式 (true/false)
         DEBUG:            调试模式 (true/false)
@@ -70,7 +70,7 @@ def get_server_config() -> ServerConfig:
     """
     return ServerConfig(
         host=os.getenv("PANGU_HOST", "0.0.0.0"),
-        port=int(os.getenv("PANGU_PORT", "8008")),
+        port=int(os.getenv("PANGU_PORT", "8005")),
         demo_mode=os.getenv("DEMO_MODE", "false").lower() in ("true", "1", "yes", "on"),
         debug=os.getenv("DEBUG", "false").lower() in ("true", "1", "yes", "on"),
         api_base_url=os.getenv("SILICONFLOW_BASE_URL", "https://api.siliconflow.cn/v1"),
