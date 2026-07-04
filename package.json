@@ -9,12 +9,24 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@ant-design/icons": "^6.3.2",
+    "@ant-design/x": "^2.8.0",
+    "@tiptap/extension-placeholder": "^3.27.1",
+    "@tiptap/extension-text-style": "^3.27.1",
+    "@tiptap/react": "^3.27.1",
+    "@tiptap/starter-kit": "^3.27.1",
     "@xyflow/react": "^12.4.4",
+    "antd": "^6.5.0",
     "clsx": "^2.1.1",
+    "dagre": "^0.8.5",
+    "html-to-image": "^1.11.13",
     "lucide-react": "^0.469.0",
+    "marked": "^18.0.5",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "tailwind-merge": "^2.6.0"
+    "react-router-dom": "^7.18.1",
+    "tailwind-merge": "^2.6.0",
+    "zustand": "^5.0.14"
   },
   "devDependencies": {
     "@types/react": "^18.3.18",

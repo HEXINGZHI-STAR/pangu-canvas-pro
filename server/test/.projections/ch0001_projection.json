@@ -1,0 +1,27 @@
+{
+  "chapter": 1,
+  "timestamp": "2026-07-03T15:04:22.919758",
+  "content_length": 1995,
+  "results": {
+    "state": {
+      "applied": true,
+      "detail": "更新了0个角色状态"
+    },
+    "vector": {
+      "applied": true,
+      "detail": "降级存储5个块到文件"
+    },
+    "memory": {
+      "applied": false,
+      "detail": "memory_bank.json不存在"
+    },
+    "index": {
+      "applied": true,
+      "detail": "索引50个关键词"
+    },
+    "event": {
+      "applied": true,
+      "detail": "提取0个事件"
+    }
+  }
+}

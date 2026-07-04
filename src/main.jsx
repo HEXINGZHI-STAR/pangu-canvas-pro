@@ -1,13 +1,10 @@
 import React from 'react'
-import ReactDOM from 'react-dom/client'
-import { ReactFlowProvider } from '@xyflow/react'
-import App from './App.jsx'
+import { createRoot } from 'react-dom/client'
+import AppFull from './AppFull.jsx'
 import './index.css'
 
-ReactDOM.createRoot(document.getElementById('root')).render(
+createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <ReactFlowProvider>
-      <App />
-    </ReactFlowProvider>
+    <AppFull />
   </React.StrictMode>,
 )

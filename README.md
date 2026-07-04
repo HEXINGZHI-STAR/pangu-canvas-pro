@@ -6,16 +6,24 @@
   <img src="https://img.shields.io/badge/React-18-61DAFB?logo=react" />
   <img src="https://img.shields.io/badge/React%20Flow-Node%20Canvas-orange" />
   <img src="https://img.shields.io/badge/FastAPI-Python%20Backend-009688?logo=fastapi" />
+  <img src="https://img.shields.io/badge/Trae%20AI%20大赛-01%20生活娱乐-success" />
+</p>
+
+<p align="center">
+  <strong>像素风 · 节点化 · AI 驱动的小说创作工作台</strong>
 </p>
 
 盘古画布 Pro 是一款面向网络小说作者的可视化创作工具。它将小说拆解为「角色、场景、剧情、章节」等可拖拽节点，通过连线构建故事脉络，并可调用 AI Agent 自动生成角色小传、场景描写、章节正文。
 
-## 特性
+<!-- 替换为项目截图/GIF -->
+<!-- ![盘古画布 Pro 截图](./docs/screenshots/canvas.png) -->
 
-- 🎮 **节点化创作**：角色、场景、剧情、章节、道具、势力等创作元素一键拖入画布
+## 核心亮点
+
+- 🎮 **像拼乐高一样写小说**：拖拽节点、连接关系，故事结构一目了然
 - ✨ **像素风交互**：创建节点带粒子特效，连线带流动粒子，创作过程像玩游戏
-- 🤖 **AI 工作流**：节点连线后自动执行，按需生成正文、小传、大纲
-- 📚 **参考库导入**：可从小说参考库加载经典作品作为创作蓝本
+- 🤖 **AI Agent 工作流**：节点连线后自动执行，按拓扑顺序生成角色/场景/章节内容
+- 📚 **参考库导入**：从小说参考库加载《大奉打更人》等经典作品作为创作蓝本
 - 📁 **项目管理**：多项目切换、保存、重命名，支持长篇连载
 - 🔒 **演示模式**：公开展示时开启 `DEMO_MODE`，无需 API Key 即可体验完整流程
 
@@ -120,9 +128,31 @@ pangu_canvas_pro/
 └── README.md             # 本文件
 ```
 
+## 参赛作品展示
+
+> 本项目参加 **Trae AI 创造力大赛**，赛道：**01 生活娱乐 / 造点新花样**
+
+### 项目截图
+
+| 画布全貌 | 节点编辑 |
+| --- | --- |
+| ![画布全貌](./docs/screenshots/canvas-overview.png) | ![节点编辑](./docs/screenshots/node-editor.png) |
+
+| AI 运行结果 | 示例项目 |
+| --- | --- |
+| ![AI 运行结果](./docs/screenshots/ai-run.png) | ![示例项目](./docs/screenshots/example-project.png) |
+
+> 截图请替换为 `docs/screenshots/` 目录下的实际图片。
+
+### 为什么参加这个赛道？
+
+盘古画布 Pro 把「写小说」这件原本孤独、枯燥的事，变成了一种像拼乐高、玩《我的世界》一样的创作游戏。它面向日常生活娱乐中的内容创作需求，让每个人都能更低门槛地讲述自己的故事。
+
 ## 参赛信息
 
-本项目参加 **Trae AI 创造力大赛**，赛道：**01 生活娱乐 / 造点新花样**。
+- **项目名称**：盘古画布 Pro
+- **参赛赛道**：01 生活娱乐 / 造点新花样
+- **项目仓库**：https://github.com/HEXINGZHI-STAR/pangu-canvas-pro
 
 ## License
 

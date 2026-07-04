@@ -1,0 +1,136 @@
+/* Ink spread loader */
+
+.ink-loader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--void);
+  animation: inkOverlayFade 0.3s ease both;
+}
+
+@keyframes inkOverlayFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.ink-loader {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ink-core {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--ink) 0%, color-mix(in srgb, var(--ink) 80%, transparent) 40%, transparent 70%);
+  animation: inkDrop 2.5s ease-out infinite;
+}
+
+@keyframes inkDrop {
+  0% {
+    width: 8px;
+    height: 8px;
+    opacity: 1;
+    transform: scale(1);
+  }
+  30% {
+    width: 20px;
+    height: 20px;
+    opacity: 0.9;
+    transform: scale(2);
+  }
+  100% {
+    width: 60px;
+    height: 60px;
+    opacity: 0;
+    transform: scale(4);
+  }
+}
+
+.ink-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--ink) 15%, transparent) 0%, color-mix(in srgb, var(--ink) 8%, transparent) 30%, transparent 70%);
+  animation: inkSpread 2.5s ease-out infinite;
+}
+
+.ink-ripple-1 {
+  width: 40px;
+  height: 40px;
+  animation-delay: 0s;
+}
+
+.ink-ripple-2 {
+  width: 80px;
+  height: 80px;
+  animation-delay: 0.4s;
+  background: radial-gradient(circle, color-mix(in srgb, var(--ink) 12%, transparent) 0%, color-mix(in srgb, var(--ink) 5%, transparent) 40%, transparent 70%);
+}
+
+.ink-ripple-3 {
+  width: 130px;
+  height: 130px;
+  animation-delay: 0.8s;
+  background: radial-gradient(circle, color-mix(in srgb, var(--ink) 8%, transparent) 0%, color-mix(in srgb, var(--ink) 3%, transparent) 45%, transparent 70%);
+}
+
+.ink-ripple-4 {
+  width: 180px;
+  height: 180px;
+  animation-delay: 1.2s;
+  background: radial-gradient(circle, color-mix(in srgb, var(--ink) 5%, transparent) 0%, transparent 60%);
+}
+
+@keyframes inkSpread {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+.ink-loader-text {
+  position: relative;
+  z-index: 2;
+  font-family: 'LXGW WenKai', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: 0.15em;
+  animation: inkTextAppear 2.5s ease infinite;
+  text-shadow: 0 0 40px color-mix(in srgb, var(--ink) 15%, transparent);
+}
+
+@keyframes inkTextAppear {
+  0% {
+    opacity: 0;
+    transform: scale(0.8) translateY(8px);
+    filter: blur(4px);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.05) translateY(-4px);
+  }
+}

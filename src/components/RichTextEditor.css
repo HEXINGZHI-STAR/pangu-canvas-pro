@@ -1,0 +1,183 @@
+.tiptap-editor-wrapper {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--void);
+}
+
+.tiptap-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.tiptap-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tiptap-btn:hover {
+  background: var(--elevated);
+  color: var(--text);
+}
+
+.tiptap-btn-active {
+  background: var(--amber-dim);
+  color: var(--amber);
+}
+
+.tiptap-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--border);
+  margin: 0 4px;
+}
+
+.tiptap-editor {
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.tiptap-content {
+  outline: none;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.tiptap-content p {
+  margin: 0 0 12px 0;
+}
+
+.tiptap-content h1 {
+  font-size: 24px;
+  font-weight: bold;
+  margin: 0 0 16px 0;
+  color: var(--text);
+}
+
+.tiptap-content h2 {
+  font-size: 20px;
+  font-weight: bold;
+  margin: 0 0 14px 0;
+  color: var(--text);
+}
+
+.tiptap-content ul,
+.tiptap-content ol {
+  padding-left: 24px;
+  margin: 0 0 12px 0;
+}
+
+.tiptap-content li {
+  margin: 4px 0;
+}
+
+.tiptap-content blockquote {
+  border-left: 3px solid var(--amber);
+  padding-left: 16px;
+  margin: 0 0 12px 0;
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+.tiptap-content strong {
+  font-weight: bold;
+  color: var(--text);
+}
+
+.tiptap-content em {
+  font-style: italic;
+}
+
+.tiptap-content u {
+  text-decoration: underline;
+}
+
+.tiptap-content :deep(.ProseMirror) {
+  outline: none;
+  min-height: 100%;
+}
+
+.tiptap-content :deep(.ProseMirror p.is-editor-empty:first-child::before) {
+  content: attr(data-placeholder);
+  float: left;
+  color: var(--text-dim);
+  pointer-events: none;
+  height: 0;
+}
+
+.tiptap-btn-primary {
+  background: var(--amber);
+  color: var(--void);
+  width: auto;
+  padding: 0 12px;
+}
+
+.tiptap-btn-primary:hover {
+  background: var(--amber);
+  opacity: 0.9;
+}
+
+.tiptap-btn-success {
+  background: var(--success);
+  color: var(--void);
+  width: auto;
+  padding: 0 12px;
+}
+
+.tiptap-btn-success:hover {
+  filter: brightness(1.1);
+}
+
+.tiptap-dropdown {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.tiptap-dropdown-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  z-index: 100;
+  min-width: 100px;
+}
+
+.dropdown-item {
+  display: block;
+  width: 100%;
+  padding: 8px 16px;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.dropdown-item:hover {
+  background: var(--elevated);
+}
+
+.dropdown-item-active {
+  background: var(--amber-dim);
+  color: var(--amber);
+}

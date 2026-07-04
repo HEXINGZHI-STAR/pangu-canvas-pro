@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>盘古画布 Pro | Trae AI 创造力大赛</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #0d0712;
+      --bg-panel: #1a1025;
+      --bg-panel-light: #251636;
+      --gold: #d4af37;
+      --gold-light: #f0d878;
+      --text: #f0e6d3;
+      --text-muted: #a89bb2;
+      --accent: #8b5cf6;
+      --accent-glow: rgba(139, 92, 246, 0.4);
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: var(--text);
+      font-family: "Noto Sans SC", system-ui, -apple-system, sans-serif;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* 像素风边框工具类 */
+    .pixel-border {
+      position: relative;
+      border: 4px solid var(--gold);
+      box-shadow:
+        0 0 0 4px var(--bg-dark),
+        0 0 0 8px var(--gold),
+        0 0 24px rgba(212, 175, 55, 0.3);
+    }
+
+    .pixel-border::before {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border: 2px dashed rgba(212, 175, 55, 0.3);
+      pointer-events: none;
+    }
+
+    /* 顶部导航 */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(13, 7, 18, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 4px solid var(--gold);
+    }
+
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-family: "Press Start 2P", monospace;
+      font-size: 0.85rem;
+      color: var(--gold-light);
+      text-shadow: 2px 2px 0 #4a3b12;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      margin-left: 1.5rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--gold-light);
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      min-height: 92vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(139, 92, 246, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(212, 175, 55, 0.1) 0%, transparent 40%),
+        linear-gradient(180deg, var(--bg-dark) 0%, #140b1c 100%);
+      z-index: -2;
+    }
+
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(212, 175, 55, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212, 175, 55, 0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+      z-index: -1;
+      animation: gridMove 20s linear infinite;
+    }
+
+    @keyframes gridMove {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(40px); }
+    }
+
+    .particles {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .particle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: var(--gold);
+      opacity: 0;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(100vh) translateX(0);
+        opacity: 0;
+      }
+      10% { opacity: 0.6; }
+      90% { opacity: 0.6; }
+      100% {
+        transform: translateY(-10vh) translateX(30px);
+        opacity: 0;
+      }
+    }
+
+    .hero-content {
+      max-width: 900px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--bg-panel);
+      border: 2px solid var(--gold);
+      color: var(--gold-light);
+      padding: 0.5rem 1rem;
+      font-family: "Press Start 2P", monospace;
+      font-size: 0.65rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 4px 4px 0 rgba(212, 175, 55, 0.2);
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 6vw, 4.5rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+      color: var(--gold-light);
+      text-shadow:
+        4px 4px 0 #4a3b12,
+        0 0 40px rgba(212, 175, 55, 0.3);
+    }
+
+    h1 span {
+      color: var(--text);
+    }
+
+    .subtitle {
+      font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+      color: var(--text-muted);
+      margin-bottom: 2.5rem;
+      max-width: 700px;
+      margin-left: auto;
+      margin-right: auto;
+      min-height: 3.5rem;
+    }
+
+    .subtitle .cursor {
+      display: inline-block;
+      width: 3px;
+      height: 1.2em;
+      background: var(--gold);
+      vertical-align: text-bottom;
+      margin-left: 4px;
+      animation: blink 0.8s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    @keyframes breathe {
+      0%, 100% { box-shadow: 6px 6px 0 #4a3b12, 0 0 0 rgba(212, 175, 55, 0); }
+      50% { box-shadow: 6px 6px 0 #4a3b12, 0 0 20px rgba(212, 175, 55, 0.4); }
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.9rem 1.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      border: 3px solid transparent;
+      transition: transform 0.15s, box-shadow 0.15s;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: var(--bg-dark);
+      border-color: var(--gold);
+      box-shadow: 6px 6px 0 #4a3b12;
+      animation: breathe 2.5s ease-in-out infinite;
+    }
+
+    .btn-primary:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 8px 8px 0 #4a3b12;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--gold);
+      border-color: var(--gold);
+      box-shadow: 6px 6px 0 rgba(212, 175, 55, 0.15);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(212, 175, 55, 0.08);
+      transform: translate(-2px, -2px);
+    }
+
+    /* 通用容器 */
+    .section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 5rem 2rem;
+    }
+
+    .section-title {
+      font-family: "Press Start 2P", monospace;
+      font-size: 1.1rem;
+      color: var(--gold-light);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .section-title::before {
+      content: "▶";
+      color: var(--accent);
+      font-size: 0.8rem;
+    }
+
+    .section-heading {
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-weight: 900;
+      margin-bottom: 2rem;
+      color: var(--text);
+    }
+
+    /* 问题与方案 */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 3px solid var(--bg-panel-light);
+      padding: 1.75rem;
+      position: relative;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .card:hover {
+      border-color: var(--gold);
+      transform: translateY(-4px);
+    }
+
+    .card-icon {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    .card h3 {
+      font-size: 1.2rem;
+      color: var(--gold-light);
+      margin-bottom: 0.75rem;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* 特性 */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .feature {
+      background: var(--bg-panel);
+      border-left: 6px solid var(--gold);
+      padding: 1.5rem;
+    }
+
+    .feature h3 {
+      color: var(--gold-light);
+      margin-bottom: 0.5rem;
+      font-size: 1.15rem;
+    }
+
+    .feature p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* 截图展示 */
+    .screenshots {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .screenshot {
+      background: var(--bg-panel);
+      border: 3px solid var(--bg-panel-light);
+      overflow: hidden;
+    }
+
+    .screenshot-img {
+      aspect-ratio: 16 / 10;
+      background:
+        linear-gradient(135deg, var(--bg-panel-light) 25%, transparent 25%) -20px 0,
+        linear-gradient(225deg, var(--bg-panel-light) 25%, transparent 25%) -20px 0,
+        linear-gradient(315deg, var(--bg-panel-light) 25%, transparent 25%),
+        linear-gradient(45deg, var(--bg-panel-light) 25%, transparent 25%);
+      background-size: 40px 40px;
+      background-color: var(--bg-panel);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      text-align: center;
+      padding: 1rem;
+    }
+
+    .screenshot-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .screenshot-caption {
+      padding: 1rem;
+      border-top: 3px solid var(--bg-panel-light);
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+
+    /* 技术栈 */
+    .tech-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .tech-tag {
+      background: var(--bg-panel);
+      border: 2px solid var(--accent);
+      color: var(--text);
+      padding: 0.5rem 1rem;
+      font-family: "Press Start 2P", monospace;
+      font-size: 0.6rem;
+      box-shadow: 4px 4px 0 var(--accent-glow);
+      animation: tagPulse 2s ease-in-out infinite;
+    }
+
+    .tech-tag:nth-child(2n) { animation-delay: 0.3s; }
+    .tech-tag:nth-child(3n) { animation-delay: 0.6s; }
+    .tech-tag:nth-child(4n) { animation-delay: 0.9s; }
+
+    @keyframes tagPulse {
+      0%, 100% { border-color: var(--accent); box-shadow: 4px 4px 0 var(--accent-glow); }
+      50% { border-color: var(--gold); box-shadow: 4px 4px 0 rgba(212, 175, 55, 0.3); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 运行步骤 */
+    .steps {
+      background: var(--bg-panel);
+      border: 3px solid var(--gold);
+      padding: 2rem;
+      box-shadow: 8px 8px 0 rgba(212, 175, 55, 0.1);
+    }
+
+    .steps pre {
+      background: #0d0712;
+      border: 2px solid var(--bg-panel-light);
+      padding: 1.25rem;
+      overflow-x: auto;
+      color: var(--gold-light);
+      font-family: "Consolas", "Monaco", monospace;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .steps code {
+      color: var(--text);
+    }
+
+    /* 页脚 */
+    footer {
+      text-align: center;
+      padding: 3rem 2rem;
+      border-top: 4px solid var(--gold);
+      background: var(--bg-panel);
+      color: var(--text-muted);
+    }
+
+    footer a {
+      color: var(--gold-light);
+      text-decoration: none;
+    }
+
+    /* 响应式 */
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+
+      .section {
+        padding: 3rem 1.25rem;
+      }
+
+      .btn-group {
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-inner">
+      <div class="logo">PANGU CANVAS</div>
+      <div class="nav-links">
+        <a href="#problem">问题</a>
+        <a href="#features">特性</a>
+        <a href="#screenshots">截图</a>
+        <a href="#tech">技术栈</a>
+        <a href="#run">运行</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="particles" id="particles"></div>
+    <div class="hero-content">
+      <div class="badge">TRAÉ AI CREATIVITY COMPETITION</div>
+      <h1>盘古画布 <span>Pro</span></h1>
+      <p class="subtitle" id="typewriter">
+        <span id="typed-text"></span><span class="cursor"></span>
+      </p>
+      <div class="btn-group">
+        <a class="btn btn-primary" href="https://github.com/HEXINGZHI-STAR/pangu-canvas-pro" target="_blank">
+          GitHub 仓库
+        </a>
+        <a class="btn btn-secondary" href="#run">快速体验</a>
+      </div>
+    </div>
+  </header>
+
+  <section id="problem" class="section">
+    <div class="section-title">TRACK 01 / 生活娱乐</div>
+    <h2 class="section-heading">为什么做这个项目？</h2>
+    <div class="cards">
+      <div class="card reveal">
+        <div class="card-icon">📝</div>
+        <h3>灵感碎片化</h3>
+        <p>角色、场景、剧情散落在十几个文档里，写到最后前面伏笔全忘。</p>
+      </div>
+      <div class="card reveal">
+        <div class="card-icon">🧩</div>
+        <h3>结构容易崩</h3>
+        <p>长篇小说写到中后期，世界观、人物关系、剧情线越来越难把控。</p>
+      </div>
+      <div class="card reveal">
+        <div class="card-icon">🚪</div>
+        <h3>入门门槛高</h3>
+        <p>很多新人想写小说，但面对空白文档不知道从何开始。</p>
+      </div>
+      <div class="card reveal">
+        <div class="card-icon">🎮</div>
+        <h3>我们的解法</h3>
+        <p>把小说创作变成一张可视化创作地图，像玩《我的世界》一样拼搭故事。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="section" style="background: #12081a;">
+    <div class="section-title">FEATURES</div>
+    <h2 class="section-heading">核心功能</h2>
+    <div class="feature-grid">
+      <div class="feature reveal">
+        <h3>01 · 节点化创作</h3>
+        <p>角色、场景、剧情、章节、道具、势力等创作元素一键拖入画布，自由组合。</p>
+      </div>
+      <div class="feature reveal">
+        <h3>02 · AI 工作流</h3>
+        <p>节点连线后自动按拓扑顺序执行，按需生成角色小传、场景描写、章节正文。</p>
+      </div>
+      <div class="feature reveal">
+        <h3>03 · 参考库导入</h3>
+        <p>可直接从小说参考库加载经典作品作为创作蓝本，快速生成种子节点。</p>
+      </div>
+      <div class="feature reveal">
+        <h3>04 · 项目管理</h3>
+        <p>多项目切换、保存、重命名，支持长篇连载与多本书同时创作。</p>
+      </div>
+      <div class="feature reveal">
+        <h3>05 · 像素风交互</h3>
+        <p>创建节点带粒子特效，连线带流动粒子，让创作过程像玩游戏一样有成就感。</p>
+      </div>
+      <div class="feature reveal">
+        <h3>06 · 演示模式</h3>
+        <p>开启 DEMO_MODE 后无需 API Key 即可完整体验，公开展示不怕泄露密钥。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="screenshots" class="section">
+    <div class="section-title">SCREENSHOTS</div>
+    <h2 class="section-heading">项目截图</h2>
+    <div class="screenshots">
+      <div class="screenshot reveal">
+        <div class="screenshot-img">
+          [请替换为画布全貌截图]
+        </div>
+        <div class="screenshot-caption">像素风画布：节点、连线、流动粒子一目了然</div>
+      </div>
+      <div class="screenshot reveal">
+        <div class="screenshot-img">
+          [请替换为节点编辑面板截图]
+        </div>
+        <div class="screenshot-caption">节点编辑：角色/场景/剧情属性完整可配置</div>
+      </div>
+      <div class="screenshot reveal">
+        <div class="screenshot-img">
+          [请替换为 AI 生成结果截图]
+        </div>
+        <div class="screenshot-caption">AI 运行：自动生成章节正文，可直接使用</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tech" class="section" style="background: #12081a;">
+    <div class="section-title">TECH STACK</div>
+    <h2 class="section-heading">技术栈</h2>
+    <div class="tech-list">
+      <span class="tech-tag">React 18</span>
+      <span class="tech-tag">Vite</span>
+      <span class="tech-tag">React Flow</span>
+      <span class="tech-tag">Tailwind CSS</span>
+      <span class="tech-tag">FastAPI</span>
+      <span class="tech-tag">Python</span>
+      <span class="tech-tag">OpenAI API</span>
+      <span class="tech-tag">Git</span>
+    </div>
+  </section>
+
+  <section id="run" class="section">
+    <div class="section-title">QUICK START</div>
+    <h2 class="section-heading">快速体验</h2>
+    <div class="steps">
+      <pre><code>git clone https://github.com/HEXINGZHI-STAR/pangu-canvas-pro.git
+cd pangu-canvas-pro
+npm install
+cp .env.example .env
+
+# 演示模式：无需 API Key
+# 编辑 .env，设置 DEMO_MODE=true
+
+npm run dev</code></pre>
+    </div>
+  </section>
+
+  <footer>
+    <p>参赛赛道：<strong>01 生活娱乐 / 造点新花样</strong></p>
+    <p style="margin-top: 0.75rem;">
+      项目仓库：<a href="https://github.com/HEXINGZHI-STAR/pangu-canvas-pro" target="_blank">github.com/HEXINGZHI-STAR/pangu-canvas-pro</a>
+    </p>
+    <p style="margin-top: 0.75rem; opacity: 0.7;">Made with Trae · 盘古画布 Pro Team</p>
+  </footer>
+
+  <script>
+    // 1. 生成漂浮像素粒子
+    const particlesContainer = document.getElementById('particles');
+    const particleCount = 30;
+    for (let i = 0; i < particleCount; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.animationDuration = (6 + Math.random() * 8) + 's';
+      p.style.animationDelay = (Math.random() * 8) + 's';
+      p.style.background = Math.random() > 0.6 ? 'var(--gold)' : 'var(--accent)';
+      particlesContainer.appendChild(p);
+    }
+
+    // 2. 打字机效果
+    const typedText = document.getElementById('typed-text');
+    const textLines = [
+      '像拼乐高一样写小说',
+      '像素风可视化小说创作画布',
+      'AI Agent 工作流驱动创作'
+    ];
+    let lineIndex = 0;
+    let charIndex = 0;
+    let isDeleting = false;
+
+    function type() {
+      const currentLine = textLines[lineIndex];
+      if (isDeleting) {
+        typedText.textContent = currentLine.substring(0, charIndex - 1);
+        charIndex--;
+      } else {
+        typedText.textContent = currentLine.substring(0, charIndex + 1);
+        charIndex++;
+      }
+
+      let typeSpeed = isDeleting ? 40 : 100;
+
+      if (!isDeleting && charIndex === currentLine.length) {
+        typeSpeed = 1800;
+        isDeleting = true;
+      } else if (isDeleting && charIndex === 0) {
+        isDeleting = false;
+        lineIndex = (lineIndex + 1) % textLines.length;
+        typeSpeed = 300;
+      }
+
+      setTimeout(type, typeSpeed);
+    }
+    setTimeout(type, 600);
+
+    // 3. 滚动渐入
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    reveals.forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>

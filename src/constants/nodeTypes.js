@@ -38,6 +38,7 @@ export const NODE_TYPES = {
       sceneType: '室内',
       atmosphere: '',
       description: '',
+      content: '',
       tags: []
     }
   },
@@ -63,7 +64,19 @@ export const NODE_TYPES = {
       { key: 'description', label: '章节概要', type: 'textarea', placeholder: '本章目标、关键事件…' },
       { key: 'tags', label: '标签', type: 'tags', placeholder: '添加标签回车' }
     ],
-    defaultData: { title: '未命名章节', description: '', tags: [] }
+    defaultData: { title: '未命名章节', description: '', content: '', outline: '', tags: [] }
+  },
+  paragraph: {
+    label: '段落',
+    color: '#1abc9c',
+    bg: '#1a3a34',
+    executable: true,
+    fields: [
+      { key: 'title', label: '段落标题', type: 'text', placeholder: '如：开篇入狱' },
+      { key: 'content', label: '段落正文', type: 'textarea', placeholder: '在此书写本段正文…' },
+      { key: 'tags', label: '标签', type: 'tags', placeholder: '添加标签回车' }
+    ],
+    defaultData: { title: '未命名段落', content: '', tags: [] }
   },
   item: {
     label: '道具',
@@ -101,6 +114,21 @@ export const NODE_TYPES = {
     ],
     defaultData: { title: 'AI Agent', description: '', tags: [] }
   },
+  styleReference: {
+    label: '仿写参考',
+    color: '#e91e63',
+    bg: '#3a1a2a',
+    executable: false,
+    fields: [
+      { key: 'title', label: '参考书籍', type: 'book-select', placeholder: '选择参考书籍' },
+      { key: 'bookId', label: '书籍ID', type: 'hidden', placeholder: '书籍ID' },
+      { key: 'genre', label: '题材', type: 'text', placeholder: '如：玄幻、都市、历史', readOnly: true },
+      { key: 'styleProfile', label: '文风指纹', type: 'textarea', placeholder: '文风指纹配置…', readOnly: true },
+      { key: 'promptInjection', label: 'Prompt注入', type: 'textarea', placeholder: '仿写风格提示…', readOnly: true },
+      { key: 'tags', label: '标签', type: 'tags', placeholder: '添加标签回车' }
+    ],
+    defaultData: { title: '仿写参考', bookId: '', genre: '', styleProfile: '', promptInjection: '', tags: [] }
+  },
   input: {
     label: '输入',
     color: '#95a5a6',
@@ -118,10 +146,14 @@ export const NODE_TYPES = {
 export const NODE_CATEGORIES = [
   {
     label: '创作元素',
-    types: ['character', 'scene', 'plot', 'chapter', 'item', 'faction']
+    types: ['character', 'scene', 'plot', 'chapter', 'paragraph', 'item', 'faction']
   },
   {
     label: 'AI / 输入',
     types: ['aiAgent', 'input']
+  },
+  {
+    label: '仿写参考',
+    types: ['styleReference']
   }
 ]

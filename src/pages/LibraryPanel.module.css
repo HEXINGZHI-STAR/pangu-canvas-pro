@@ -1,0 +1,932 @@
+
+.library-panel { max-width: 1200px; margin: 0 auto; padding: 40px 20px; color: var(--text, var(--text)); }
+.library-loading { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; min-height: 400px; }
+.library-loading span { color: var(--text-dim, var(--text-dim)); font-size: 14px; }
+.library-spin { animation: spin 1s linear infinite; color: var(--amber, var(--amber)); }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+
+
+.library-panel { max-width: 1200px; margin: 0 auto; padding: 40px 20px; color: var(--text, var(--text)); }
+.library-error { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 80px 20px; text-align: center; }
+.library-error p { color: var(--text-dim, var(--text-dim)); font-size: 14px; }
+.library-retry-btn { padding: 8px 20px; border-radius: 6px; background: var(--amber, var(--amber)); color: var(--void, var(--void)); border: none; cursor: pointer; font-size: 13px; font-family: inherit; }
+
+
+
+.library-panel {
+max-width: 1200px;
+margin: 0 auto;
+padding: 0 0 40px;
+color: var(--text, var(--text));
+font-family: 'LXGW WenKai', 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.library-header {
+display: flex;
+justify-content: space-between;
+align-items: flex-start;
+margin-bottom: 24px;
+padding-bottom: 16px;
+border-bottom: 1px solid var(--border);
+}
+
+.library-title {
+display: flex;
+align-items: center;
+gap: 10px;
+font-size: 20px;
+font-weight: 600;
+margin: 0 0 6px;
+color: var(--text, var(--text));
+line-height: 1.5;
+}
+
+.library-subtitle {
+color: var(--text-dim, var(--text-dim));
+font-size: 14px;
+margin: 0;
+line-height: 1.5;
+}
+
+.library-toolbar {
+display: flex;
+flex-direction: column;
+gap: 12px;
+margin-bottom: 24px;
+}
+
+.library-search {
+display: flex;
+align-items: center;
+gap: 10px;
+padding: 10px 14px;
+border-radius: 8px;
+background: var(--input, var(--input));
+border: 1px solid transparent;
+transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.library-search:focus-within {
+border-color: color-mix(in srgb, var(--amber), transparent 75%);
+box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber), transparent 90%);
+}
+
+.library-search input {
+flex: 1;
+background: transparent;
+border: none;
+color: var(--text, var(--text));
+font-size: 14px;
+font-family: inherit;
+outline: none;
+}
+
+.library-search input::placeholder {
+color: var(--text-dim, var(--text-dim));
+}
+
+.library-search-clear {
+background: transparent;
+border: none;
+color: var(--text-faint, var(--text-faint));
+cursor: pointer;
+font-size: 16px;
+padding: 0 4px;
+line-height: 1;
+}
+
+.library-search-clear:hover {
+color: var(--text, var(--text));
+}
+
+.library-filters {
+display: flex;
+flex-wrap: wrap;
+gap: 6px;
+}
+
+.library-filter-btn {
+padding: 5px 12px;
+border-radius: 6px;
+background: transparent;
+border: 1px solid var(--border);
+color: var(--text-dim, var(--text-dim));
+font-size: 13px;
+cursor: pointer;
+transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+font-family: inherit;
+}
+
+.library-filter-btn:hover {
+background: var(--elevated-hover, var(--input));
+color: var(--text, var(--text));
+}
+
+.library-filter-btn.active {
+background: var(--amber-dim, color-mix(in srgb, var(--amber), transparent 88%));
+border-color: color-mix(in srgb, var(--amber), transparent 80%);
+color: var(--amber, var(--amber));
+}
+
+.library-shelf {
+min-height: 400px;
+}
+
+.library-empty {
+text-align: center;
+padding: 80px 20px;
+color: var(--text-faint, var(--text-faint));
+}
+
+.library-empty p {
+margin: 0 0 6px;
+font-size: 15px;
+}
+
+.library-empty-hint {
+font-size: 13px !important;
+opacity: 0.7;
+}
+
+.library-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+gap: 20px;
+}
+
+.library-book {
+position: relative;
+height: 240px;
+perspective: 800px;
+cursor: pointer;
+}
+
+.library-book-cover {
+position: relative;
+height: 100%;
+background: var(--elevated, var(--elevated));
+border-radius: 4px 8px 8px 4px;
+border: 1px solid var(--border);
+padding: 16px;
+display: flex;
+flex-direction: column;
+transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+transform-style: preserve-3d;
+}
+
+.library-book:hover .library-book-cover {
+transform: translateY(-4px) rotateY(-5deg) translateZ(10px);
+box-shadow: 0 8px 24px color-mix(in srgb, var(--void), transparent 40%), 0 0 20px color-mix(in srgb, var(--amber), transparent 92%);
+border-color: color-mix(in srgb, var(--amber), transparent 85%);
+}
+
+.library-book-spine {
+position: absolute;
+left: 0;
+top: 0;
+bottom: 0;
+width: 12px;
+background: color-mix(in srgb, var(--amber), transparent 85%);
+border-radius: 4px 0 0 4px;
+z-index: 1;
+pointer-events: none;
+}
+
+.library-book-title {
+font-size: 15px;
+font-weight: 600;
+color: var(--text, var(--text));
+margin-bottom: 4px;
+line-height: 1.4;
+overflow: hidden;
+text-overflow: ellipsis;
+display: -webkit-box;
+-webkit-line-clamp: 2;
+-webkit-box-orient: vertical;
+}
+
+.library-book-author {
+font-size: 12px;
+color: var(--text-dim, var(--text-dim));
+margin-bottom: 8px;
+}
+
+.library-book-meta {
+margin-bottom: auto;
+}
+
+.library-book-genre {
+display: inline-block;
+padding: 2px 8px;
+border-radius: 4px;
+background: color-mix(in srgb, var(--amber), transparent 92%);
+color: var(--amber, var(--amber));
+font-size: 11px;
+border: 1px solid color-mix(in srgb, var(--amber), transparent 85%);
+}
+
+.library-book-stats {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-top: auto;
+padding-top: 8px;
+border-top: 1px solid var(--border);
+}
+
+.library-book-stats span {
+font-size: 11px;
+color: var(--text-faint, var(--text-faint));
+}
+
+.library-pagination {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 16px;
+margin-top: 32px;
+padding-top: 16px;
+border-top: 1px solid var(--border);
+}
+
+.library-page-btn {
+display: flex;
+align-items: center;
+justify-content: center;
+width: 32px;
+height: 32px;
+border-radius: 6px;
+background: var(--elevated, var(--elevated));
+border: 1px solid var(--border);
+color: var(--text, var(--text));
+cursor: pointer;
+transition: all 0.25s ease;
+}
+
+.library-page-btn:hover:not(:disabled) {
+border-color: color-mix(in srgb, var(--amber), transparent 80%);
+color: var(--amber, var(--amber));
+}
+
+.library-page-btn:disabled {
+opacity: 0.3;
+cursor: not-allowed;
+}
+
+.library-page-info {
+font-size: 13px;
+color: var(--text-dim, var(--text-dim));
+min-width: 80px;
+text-align: center;
+}
+
+/* =========================================================
+Drawer 样式
+========================================================= */
+.lib-drawer-overlay {
+position: fixed;
+inset: 0;
+background: color-mix(in srgb, var(--void), transparent 45%);
+backdrop-filter: blur(4px);
+z-index: 998;
+animation: libFadeIn 0.2s ease;
+}
+
+.lib-drawer {
+position: fixed;
+top: 0;
+right: 0;
+width: 480px;
+max-width: 90vw;
+height: 100vh;
+background: var(--void, var(--void));
+border-left: 1px solid var(--border);
+box-shadow: -8px 0 32px color-mix(in srgb, var(--void), transparent 50%);
+z-index: 999;
+display: flex;
+flex-direction: column;
+animation: libSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes libFadeIn {
+from { opacity: 0; }
+to { opacity: 1; }
+}
+
+@keyframes libSlideIn {
+from { transform: translateX(100%); }
+to { transform: translateX(0); }
+}
+
+.lib-drawer-header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 14px 18px;
+border-bottom: 1px solid var(--border);
+flex-shrink: 0;
+}
+
+.lib-drawer-header-title {
+display: flex;
+align-items: center;
+gap: 8px;
+font-size: 14px;
+font-weight: 500;
+color: var(--text-dim, var(--text-dim));
+}
+
+.lib-drawer-close {
+display: flex;
+align-items: center;
+justify-content: center;
+width: 32px;
+height: 32px;
+border-radius: 6px;
+background: transparent;
+border: 1px solid var(--border-hover);
+color: var(--text-dim, var(--text-dim));
+cursor: pointer;
+transition: all 0.2s ease;
+}
+
+.lib-drawer-close:hover {
+color: var(--text, var(--text));
+border-color: color-mix(in srgb, var(--text), transparent 85%);
+background: color-mix(in srgb, var(--text), transparent 96%);
+}
+
+/* ── 书籍基本信息 ── */
+.lib-drawer-book-info {
+padding: 20px 18px 16px;
+border-bottom: 1px solid var(--border);
+flex-shrink: 0;
+}
+
+.lib-drawer-book-title {
+font-size: 20px;
+font-weight: 600;
+color: var(--text, var(--text));
+margin: 0 0 10px;
+line-height: 1.4;
+}
+
+.lib-drawer-book-meta-row {
+display: flex;
+align-items: center;
+gap: 16px;
+margin-bottom: 10px;
+flex-wrap: wrap;
+}
+
+.lib-drawer-book-author,
+.lib-drawer-book-genre {
+display: flex;
+align-items: center;
+gap: 5px;
+font-size: 13px;
+color: var(--text-dim, var(--text-dim));
+}
+
+.lib-drawer-book-stats-row {
+display: flex;
+align-items: center;
+gap: 14px;
+flex-wrap: wrap;
+}
+
+.lib-drawer-stat {
+display: flex;
+align-items: center;
+gap: 5px;
+font-size: 12px;
+color: var(--text-faint, var(--text-faint));
+padding: 3px 10px;
+border-radius: 4px;
+background: color-mix(in srgb, var(--text), transparent 97%);
+border: 1px solid color-mix(in srgb, var(--text), transparent 96%);
+}
+
+/* ── 操作按钮 ── */
+.lib-drawer-actions {
+display: flex;
+align-items: center;
+gap: 8px;
+padding: 12px 18px;
+border-bottom: 1px solid var(--border);
+flex-wrap: wrap;
+flex-shrink: 0;
+}
+
+.lib-drawer-btn {
+display: flex;
+align-items: center;
+gap: 6px;
+padding: 7px 14px;
+border-radius: 6px;
+font-size: 13px;
+font-weight: 500;
+cursor: pointer;
+transition: all 0.2s ease;
+border: 1px solid transparent;
+font-family: inherit;
+white-space: nowrap;
+}
+
+.lib-drawer-btn:disabled {
+opacity: 0.5;
+cursor: not-allowed;
+}
+
+.lib-drawer-btn-primary {
+background: color-mix(in srgb, var(--amber), transparent 90%);
+border-color: color-mix(in srgb, var(--amber), transparent 82%);
+color: var(--amber, var(--amber));
+}
+
+.lib-drawer-btn-primary:hover:not(:disabled) {
+background: color-mix(in srgb, var(--amber), transparent 82%);
+border-color: color-mix(in srgb, var(--amber), transparent 70%);
+}
+
+.lib-drawer-btn-primary.active {
+background: color-mix(in srgb, var(--amber), transparent 78%);
+border-color: color-mix(in srgb, var(--amber), transparent 60%);
+color: var(--amber, var(--amber));
+}
+
+.lib-drawer-btn-amber {
+background: var(--amber, var(--amber));
+color: var(--void, var(--void));
+border: none;
+}
+
+.lib-drawer-btn-amber:hover:not(:disabled) {
+filter: brightness(1.1);
+transform: translateY(-1px);
+}
+
+.lib-drawer-btn-outline {
+background: transparent;
+border: 1px solid color-mix(in srgb, var(--text), transparent 90%);
+color: var(--text-dim, var(--text-dim));
+}
+
+.lib-drawer-btn-outline:hover:not(:disabled) {
+border-color: color-mix(in srgb, var(--text), transparent 80%);
+color: var(--text, var(--text));
+background: color-mix(in srgb, var(--text), transparent 96%);
+}
+
+.lib-drawer-btn-ghost {
+background: transparent;
+border: 1px solid transparent;
+color: var(--text-faint, var(--text-faint));
+}
+
+.lib-drawer-btn-ghost:hover:not(:disabled) {
+color: var(--text-dim, var(--text-dim));
+background: color-mix(in srgb, var(--text), transparent 97%);
+border-color: var(--border);
+}
+
+/* ── 内容区域 ── */
+.lib-drawer-content {
+flex: 1;
+overflow: hidden;
+display: flex;
+flex-direction: column;
+min-height: 0;
+}
+
+.lib-drawer-tabs {
+display: flex;
+align-items: center;
+gap: 4px;
+padding: 10px 18px 6px;
+border-bottom: 1px solid var(--border);
+flex-shrink: 0;
+}
+
+.lib-drawer-tab {
+display: flex;
+align-items: center;
+gap: 6px;
+padding: 6px 12px;
+border-radius: 6px;
+background: transparent;
+border: 1px solid transparent;
+color: var(--text-dim, var(--text-dim));
+font-size: 13px;
+cursor: pointer;
+transition: all 0.2s ease;
+font-family: inherit;
+position: relative;
+}
+
+.lib-drawer-tab:hover {
+background: color-mix(in srgb, var(--text), transparent 96%);
+color: var(--text, var(--text));
+}
+
+.lib-drawer-tab.active {
+background: color-mix(in srgb, var(--amber), transparent 92%);
+border-color: color-mix(in srgb, var(--amber), transparent 85%);
+color: var(--amber, var(--amber));
+}
+
+.lib-drawer-tab-badge {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+min-width: 18px;
+height: 18px;
+padding: 0 5px;
+border-radius: 9px;
+background: color-mix(in srgb, var(--amber), transparent 85%);
+color: var(--amber, var(--amber));
+font-size: 10px;
+font-weight: 600;
+margin-left: 2px;
+}
+
+.lib-drawer-tab-panel {
+flex: 1;
+overflow-y: auto;
+padding: 12px 18px 24px;
+min-height: 0;
+}
+
+.lib-drawer-tab-panel::-webkit-scrollbar {
+width: 5px;
+}
+
+.lib-drawer-tab-panel::-webkit-scrollbar-track {
+background: transparent;
+}
+
+.lib-drawer-tab-panel::-webkit-scrollbar-thumb {
+background: var(--border-hover);
+border-radius: 3px;
+}
+
+.lib-drawer-empty {
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 10px;
+padding: 60px 20px;
+color: var(--text-faint, var(--text-faint));
+font-size: 13px;
+text-align: center;
+}
+
+/* ── 章节列表 ── */
+.lib-chapter-list {
+display: flex;
+flex-direction: column;
+gap: 4px;
+}
+
+.lib-chapter-item {
+border-radius: 6px;
+border: 1px solid color-mix(in srgb, var(--text), transparent 96%);
+background: color-mix(in srgb, var(--text), transparent 98%);
+transition: all 0.2s ease;
+}
+
+.lib-chapter-item:hover {
+border-color: var(--border-hover);
+background: color-mix(in srgb, var(--text), transparent 96%);
+}
+
+.lib-chapter-item.expanded {
+border-color: color-mix(in srgb, var(--amber), transparent 88%);
+background: color-mix(in srgb, var(--amber), transparent 97%);
+}
+
+.lib-chapter-header {
+display: flex;
+align-items: center;
+gap: 8px;
+width: 100%;
+padding: 10px 12px;
+background: transparent;
+border: none;
+color: var(--text-dim, var(--text-dim));
+cursor: pointer;
+font-family: inherit;
+font-size: 13px;
+text-align: left;
+transition: color 0.2s ease;
+}
+
+.lib-chapter-header:hover {
+color: var(--text, var(--text));
+}
+
+.lib-chapter-toggle-icon {
+display: flex;
+align-items: center;
+justify-content: center;
+width: 18px;
+height: 18px;
+flex-shrink: 0;
+color: var(--text-faint, var(--text-faint));
+}
+
+.lib-chapter-number {
+color: var(--text-faint, var(--text-faint));
+font-size: 12px;
+flex-shrink: 0;
+min-width: 40px;
+}
+
+.lib-chapter-title-text {
+flex: 1;
+color: var(--text, var(--text));
+font-weight: 500;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+
+.lib-chapter-body {
+padding: 0 12px 12px 46px;
+border-top: 1px solid color-mix(in srgb, var(--text), transparent 96%);
+margin-top: 2px;
+}
+
+.lib-chapter-loading {
+display: flex;
+align-items: center;
+gap: 8px;
+padding: 16px 0;
+color: var(--text-dim, var(--text-dim));
+font-size: 13px;
+}
+
+.lib-chapter-text {
+padding: 12px 0;
+font-size: 13px;
+line-height: 1.8;
+color: var(--text-dim, var(--text-dim));
+white-space: pre-wrap;
+max-height: 300px;
+overflow-y: auto;
+}
+
+.lib-chapter-text::-webkit-scrollbar {
+width: 4px;
+}
+
+.lib-chapter-text::-webkit-scrollbar-thumb {
+background: var(--border-hover);
+border-radius: 2px;
+}
+
+.lib-chapter-empty {
+padding: 16px 0;
+font-size: 13px;
+color: var(--text-faint, var(--text-faint));
+font-style: italic;
+}
+
+/* ── 世界观 ── */
+.lib-worldcodex {
+display: flex;
+flex-direction: column;
+gap: 16px;
+}
+
+.lib-worldcodex-section {
+border-radius: 8px;
+border: 1px solid var(--border);
+background: color-mix(in srgb, var(--text), transparent 98%);
+padding: 14px;
+}
+
+.lib-worldcodex-section-title {
+display: flex;
+align-items: center;
+gap: 8px;
+font-size: 13px;
+font-weight: 600;
+color: var(--text, var(--text));
+margin-bottom: 10px;
+}
+
+.lib-worldcodex-count {
+margin-left: auto;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+min-width: 20px;
+height: 20px;
+padding: 0 6px;
+border-radius: 10px;
+background: color-mix(in srgb, var(--amber), transparent 90%);
+color: var(--amber, var(--amber));
+font-size: 11px;
+font-weight: 600;
+}
+
+.lib-worldcodex-list {
+display: flex;
+flex-direction: column;
+gap: 6px;
+}
+
+.lib-worldcodex-item {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 6px 10px;
+border-radius: 4px;
+background: color-mix(in srgb, var(--text), transparent 97%);
+border: 1px solid color-mix(in srgb, var(--text), transparent 96%);
+transition: all 0.15s ease;
+}
+
+.lib-worldcodex-item:hover {
+background: var(--border);
+border-color: var(--border-hover);
+}
+
+.lib-worldcodex-item-name {
+font-size: 13px;
+color: var(--text-dim, var(--text-dim));
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+
+.lib-worldcodex-item-tag {
+font-size: 11px;
+color: var(--amber, var(--amber));
+padding: 1px 7px;
+border-radius: 3px;
+background: color-mix(in srgb, var(--amber), transparent 92%);
+border: 1px solid color-mix(in srgb, var(--amber), transparent 88%);
+flex-shrink: 0;
+margin-left: 8px;
+}
+
+.lib-worldcodex-empty {
+font-size: 13px;
+color: var(--text-faint, var(--text-faint));
+padding: 8px 0;
+font-style: italic;
+}
+
+.lib-spin-mini {
+animation: spin 1s linear infinite;
+color: var(--amber, var(--amber));
+}
+
+@keyframes spin {
+from { transform: rotate(0deg); }
+to { transform: rotate(360deg); }
+}
+/* ── 确认对话框 ── */
+.lib-confirm-overlay {
+position: fixed;
+inset: 0;
+background: color-mix(in srgb, var(--void), transparent 40%);
+backdrop-filter: blur(4px);
+z-index: 1000;
+display: flex;
+align-items: center;
+justify-content: center;
+animation: libFadeIn 0.2s ease;
+}
+
+.lib-confirm {
+background: var(--void, var(--void));
+border: 1px solid var(--border-hover);
+border-radius: 12px;
+padding: 24px;
+width: 360px;
+max-width: 90vw;
+box-shadow: 0 16px 48px color-mix(in srgb, var(--void), transparent 40%);
+animation: libSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes libSlideUp {
+from { transform: translateY(20px); opacity: 0; }
+to { transform: translateY(0); opacity: 1; }
+}
+
+.lib-confirm-title {
+display: flex;
+align-items: center;
+gap: 10px;
+font-size: 16px;
+font-weight: 600;
+color: var(--text, var(--text));
+margin-bottom: 12px;
+}
+
+.lib-confirm-desc {
+font-size: 13px;
+color: var(--text-dim, var(--text-dim));
+line-height: 1.6;
+margin: 0 0 20px;
+}
+
+.lib-confirm-desc strong {
+color: var(--amber, var(--amber));
+font-weight: 600;
+}
+
+.lib-confirm-stat {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+min-width: 20px;
+padding: 1px 6px;
+border-radius: 4px;
+background: color-mix(in srgb, var(--amber), transparent 88%);
+color: var(--amber, var(--amber));
+font-size: 12px;
+font-weight: 600;
+margin: 0 2px;
+}
+
+.lib-confirm-actions {
+display: flex;
+justify-content: flex-end;
+gap: 8px;
+}
+
+.lib-confirm-btn {
+display: flex;
+align-items: center;
+gap: 6px;
+padding: 8px 16px;
+border-radius: 6px;
+font-size: 13px;
+font-weight: 500;
+cursor: pointer;
+transition: all 0.2s ease;
+border: 1px solid transparent;
+font-family: inherit;
+}
+
+.lib-confirm-btn-ghost {
+background: transparent;
+border-color: var(--border-hover);
+color: var(--text-dim, var(--text-dim));
+}
+
+.lib-confirm-btn-ghost:hover {
+background: color-mix(in srgb, var(--text), transparent 96%);
+color: var(--text, var(--text));
+}
+
+.lib-confirm-btn-primary {
+background: var(--amber, var(--amber));
+color: var(--void, var(--void));
+border: none;
+}
+
+.lib-confirm-btn-primary:hover {
+filter: brightness(1.1);
+}
+
+/* ── Toast ── */
+.lib-toast {
+position: fixed;
+bottom: 24px;
+left: 50%;
+transform: translateX(-50%);
+display: flex;
+align-items: center;
+gap: 8px;
+padding: 10px 18px;
+border-radius: 8px;
+font-size: 13px;
+font-weight: 500;
+z-index: 1001;
+animation: libToastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+box-shadow: 0 4px 16px color-mix(in srgb, var(--void), transparent 60%);
+}
+
+@keyframes libToastIn {
+from { transform: translateX(-50%) translateY(20px); opacity: 0; }
+to { transform: translateX(-50%) translateY(0); opacity: 1; }
+}
+
+.lib-toast-success {
+background: color-mix(in srgb, var(--success), transparent 85%);
+border: 1px solid color-mix(in srgb, var(--success), transparent 75%);
+color: var(--success);
+}
+
+.lib-toast-error {
+background: color-mix(in srgb, var(--error), transparent 85%);
+border: 1px solid color-mix(in srgb, var(--error), transparent 75%);
+color: var(--error);
+}

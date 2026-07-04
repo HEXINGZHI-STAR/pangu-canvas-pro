@@ -1,0 +1,16 @@
+{
+  "meta": {
+    "schema_version": "pangu-story-system/v1",
+    "contract_type": "CHAPTER_BRIEF",
+    "chapter": 1
+  },
+  "chapter_directive": {
+    "must_cover_nodes": [],
+    "forbidden_zones": [],
+    "chapter_focus": "hello"
+  },
+  "dynamic_context": {},
+  "override_allowed": {
+    "chapter_focus": "hello"
+  }
+}

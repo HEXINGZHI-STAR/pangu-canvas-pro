@@ -1,0 +1,94 @@
+/* ============================================================
+   深夜书房 — CSS 变量体系 (design-v4.0)
+   与 tailwind.config.js 同步，由 hooks/theme.jsx 在运行时覆盖
+   ============================================================ */
+
+:root {
+  /* 背景（从深到浅） */
+  --void:        #0a0a0f;    /* 最底层，夜空 */
+  --surface:     #12121a;    /* 面板背景 */
+  --elevated:    #1c1c26;    /* 卡片、浮层 */
+  --elevated-hover: #252530; /* 悬停态 */
+  --input:       #252530;    /* 输入框 */
+
+  /* 文字 */
+  --text:        #e8e6e1;    /* 暖白，像台灯下的纸 */
+  --text-dim:    #9a9590;    /* 次要 */
+  --text-faint:  #5c5854;    /* 禁用 */
+
+  /* Accent（唯一彩色，琥珀台灯） */
+  --amber:       #d4a574;
+  --amber-dim:   rgba(212,165,116,0.12);
+  --amber-glow:  rgba(212,165,116,0.20);
+
+  /* 语义色（极低饱和） */
+  --success:     #6b9b7a;    /* 墨绿 */
+  --error:       #b05a5a;    /* 暗红 */
+  --warning:     #b89b5a;    /* 暗金 */
+
+  /* 边框 */
+  --border:      rgba(255,255,255,0.05);
+  --border-hover: rgba(255,255,255,0.08);
+
+  /* 圆角 */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  /* 阴影 */
+  --shadow-sm:   0 1px 2px rgba(0,0,0,0.4);
+  --shadow-md:   0 4px 12px rgba(0,0,0,0.5);
+  --shadow-lg:   0 8px 24px rgba(0,0,0,0.6);
+  --shadow-amber: 0 0 20px rgba(212,165,116,0.15);
+
+  /* 过渡 */
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* 写作台纸张区（暖白，与深色形成对比） */
+  --paper:       #faf6ef;    /* 暖白道林纸 */
+  --paper-dim:   #f0ece4;    /* 稍暗 */
+  --ink:         #2c2c2c;    /* 浓墨 */
+
+  /* 层级体系 */
+  --z-base: 0;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-modal-backdrop: 500;
+  --z-modal: 600;
+  --z-toast: 700;
+  --z-loader: 800;
+
+  /* 兼容旧变量名（平滑迁移） */
+  --bg-void: var(--void);
+  --bg-surface: var(--surface);
+  --bg-elevated: var(--elevated);
+  --bg-elevated-hover: var(--elevated-hover);
+  --bg-input: var(--input);
+  --bg-overlay: rgba(0,0,0,0.6);
+  --text-primary: var(--text);
+  --text-secondary: var(--text-dim);
+  --text-tertiary: var(--text-faint);
+  --text-muted: var(--text-faint);
+  --accent: var(--amber);
+  --accent-hover: var(--amber);
+  --accent-subtle: var(--amber-dim);
+  --accent-glow: var(--amber-glow);
+  --info: var(--text-dim);
+  --font-mono: 'LXGW WenKai Mono', 'Fira Code', 'SF Mono', monospace;
+  --toast-bg: var(--surface);
+  --toast-border: var(--border);
+  --lamp: var(--amber);
+  --lamp-soft: var(--amber-dim);
+  --lamp-glow: var(--amber-glow);
+  --lamp-text: var(--amber);
+  --paper-warm: var(--surface);
+  --paper-deep: var(--elevated);
+  --paper-night: var(--void);
+  --ink-bg: var(--input);
+  --ink-light: var(--text-dim);
+  --ink-faint: var(--text-faint);
+  --ink-ghost: var(--text-faint);
+  --border-lamp: rgba(212,165,116,0.25);
+}

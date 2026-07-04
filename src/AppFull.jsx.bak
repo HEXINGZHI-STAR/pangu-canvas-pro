@@ -1,0 +1,1476 @@
+import React, { useState, useEffect, useCallback } from 'react'
+import { 
+  BookOpen, Sparkles, PenTool, Edit3, Shield, Palette, Brain, 
+  LayoutGrid, ChevronRight, Play, Loader2, Save, Download, Trash2, 
+  RefreshCw, Zap, Send, Users, MapPin, Calendar, Link2, Plus, 
+  Edit2, FileText, Expand, MessageCircle, List, Languages, Layers, 
+  Globe, Clock, ClipboardCheck, TrendingUp, Eye, Wand2, Hash, 
+  Lightbulb, Puzzle, ArrowRight, ArrowLeft, CheckCircle, AlertTriangle,
+  RotateCcw, History, Bookmark, Target, Award, Flame
+} from 'lucide-react'
+import { useToast, ToastContainer } from './components/Toast'
+import AgentPage from './components/AgentPage'
+import './index.css'
+
+const AGENTS = [
+  { id: 'architect', name: '架构师', icon: Sparkles, color: '#4a9eff', desc: '设计三幕式结构、角色弧线、情节节奏', role: 'Master Story Planner' },
+  { id: 'scribe', name: '写作助手', icon: PenTool, color: '#4ade80', desc: '深POV写作、对话创作、感官描写', role: 'Prose Craftsman' },
+  { id: 'editor', name: '编辑', icon: Edit3, color: '#a78bfa', desc: '逐行编辑、节奏优化、对话打磨', role: 'Literary Editor' },
+  { id: 'guardian', name: '守护者', icon: Shield, color: '#f87171', desc: '角色一致性、时间线验证、逻辑检查', role: 'Continuity Guardian' },
+  { id: 'curator', name: '风格顾问', icon: Palette, color: '#e879f9', desc: '声音一致性、句式优化、节奏控制', role: 'Style Curator' },
+]
+
+const GENRES = [
+  { id: 'xuanhuan', name: '玄幻/仙侠', desc: '修炼、境界、法宝' },
+  { id: 'history', name: '历史/权谋', desc: '朝堂、战争、谋略' },
+  { id: 'urban', name: '都市', desc: '日常、商战、异能' },
+  { id: 'sci-fi', name: '科幻', desc: '星际、AI、未来' },
+  { id: 'mystery', name: '悬疑/无限流', desc: '解谜、恐怖、轮回' },
+  { id: 'healing', name: '治愈', desc: '温暖、日常、成长' },
+]
+
+const PLATFORMS = [
+  { id: 'qimao', name: '七猫', rule: '爽感>悬念>情感，章末强钩子' },
+  { id: 'fanqie', name: '番茄', rule: '300字出冲突，800字一爽点' },
+  { id: 'qidian', name: '起点', rule: '设定严谨，逻辑自洽' },
+  { id: 'zhihu', name: '知乎', rule: '克制留白，心理恐怖' },
+  { id: 'jinjiang', name: '晋江', rule: '细腻五感，情感渗透' },
+]
+
+const WRITING_STAGES = [
+  { id: 0, name: 'W0', title: '主旨锚定', desc: '确定故事核心钩子', icon: Target },
+  { id: 1, name: 'W1', title: '设定预处理', desc: '建立世界观和角色', icon: Globe },
+  { id: 2, name: 'W2', title: '正文初稿', desc: '生成章节初稿', icon: PenTool },
+  { id: 3, name: 'W3', title: '逻辑质检', desc: '检查逻辑一致性', icon: Shield },
+  { id: 4, name: 'W4', title: '文笔精修', desc: '优化文字质量', icon: Palette },
+  { id: 5, name: 'W5', title: '导出收尾', desc: '完成并导出', icon: Download },
+]
+
+const INSPIRATION_CATEGORIES = ['设定', '题材', '情节']
+
+export default function AppFull() {
+  const { toasts, removeToast, toast } = useToast()
+  
+  const [activeTab, setActiveTab] = useState('home')
+  const [projects, setProjects] = useState([])
+  const [selectedProjectId, setSelectedProjectId] = useState(null)
+  const [currentProject, setCurrentProject] = useState(null)
+  
+  const [agentPanelOpen, setAgentPanelOpen] = useState(false)
+  const [selectedAgent, setSelectedAgent] = useState(null)
+  const [agentInput, setAgentInput] = useState('')
+  const [agentOutput, setAgentOutput] = useState(null)
+  const [agentLoading, setAgentLoading] = useState(false)
+  const [agentHistory, setAgentHistory] = useState([])
+  
+  const [genre, setGenre] = useState('xuanhuan')
+  const [platform, setPlatform] = useState('qimao')
+  
+  const [writingContent, setWritingContent] = useState('')
+  const [writingLoading, setWritingLoading] = useState(false)
+  const [writingResult, setWritingResult] = useState('')
+  
+  const [inspirationSeeds, setInspirationSeeds] = useState([])
+  const [materialLibrary, setMaterialLibrary] = useState([])
+  const [selectedSeeds, setSelectedSeeds] = useState([])
+  const [mashupResult, setMashupResult] = useState(null)
+  
+  const [workflowStage, setWorkflowStage] = useState(0)
+  const [workflowResults, setWorkflowResults] = useState([])
+  const [workflowLoading, setWorkflowLoading] = useState(false)
+  
+  const [characters, setCharacters] = useState([])
+  const [locations, setLocations] = useState([])
+
+  useEffect(() => {
+    loadProjects()
+    loadInspirationData()
+  }, [])
+
+  const loadProjects = useCallback(async () => {
+    try {
+      const response = await fetch('/api/projects')
+      if (response.ok) {
+        const data = await response.json()
+        const projectsList = data.projects || []
+        setProjects(projectsList)
+        if (projectsList.length > 0) {
+          setSelectedProjectId(projectsList[0].id)
+          setCurrentProject(projectsList[0])
+        }
+      }
+    } catch (error) {
+      console.error('加载项目失败:', error)
+    }
+  }, [])
+
+  const loadInspirationData = useCallback(async () => {
+    try {
+      const [seeds, library] = await Promise.all([
+        fetch('/api/inspiration-seeds'),
+        fetch('/api/material-library')
+      ])
+      if (seeds.ok) setInspirationSeeds((await seeds.json()).seeds || [])
+      if (library.ok) setMaterialLibrary((await library.json()).library || [])
+    } catch (error) {
+      console.error('加载灵感数据失败:', error)
+    }
+  }, [])
+
+  const loadProjectData = useCallback(async (projectId) => {
+    try {
+      const [chars, locs] = await Promise.all([
+        fetch(`/api/projects/${projectId}/characters`),
+        fetch(`/api/projects/${projectId}/locations`)
+      ])
+      if (chars.ok) setCharacters(await chars.json())
+      if (locs.ok) setLocations(await locs.json())
+    } catch (error) {
+      console.error('加载项目数据失败:', error)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (selectedProjectId) {
+      loadProjectData(selectedProjectId)
+    }
+  }, [selectedProjectId, loadProjectData])
+
+  const createProject = useCallback(async (name, description = '') => {
+    try {
+      const response = await fetch('/api/projects', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, description })
+      })
+      if (response.ok) {
+        const project = await response.json()
+        setProjects(prev => [...prev, project])
+        setSelectedProjectId(project.id)
+        setCurrentProject(project)
+        toast('项目创建成功', 'success')
+      }
+    } catch (error) {
+      toast('创建失败: ' + error.message, 'error')
+    }
+  }, [toast])
+
+  const callAgent = useCallback(async () => {
+    if (!selectedAgent || !agentInput.trim()) return
+    setAgentLoading(true)
+    try {
+      const requestData = {
+        message: agentInput,
+        agent_type: selectedAgent.id,
+        genre: genre,
+        platform: platform,
+        context: {
+          project_id: selectedProjectId,
+          characters: characters.slice(0, 5).map(c => ({ name: c.name, description: c.description })),
+          locations: locations.slice(0, 5).map(l => ({ name: l.name, description: l.description })),
+        },
+      }
+      const response = await fetch('/api/agent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(requestData),
+      })
+      if (response.ok) {
+        const data = await response.json()
+        const result = data.data || { raw_content: data.content }
+        setAgentOutput(result)
+        setAgentHistory(prev => [...prev.slice(-9), { agent: selectedAgent, result, time: new Date().toLocaleTimeString() }])
+        toast(`${selectedAgent.name}调用成功`, 'success')
+      } else {
+        const err = await response.json()
+        toast(err.detail || '调用失败', 'error')
+      }
+    } catch (error) {
+      toast('调用失败: ' + error.message, 'error')
+    } finally {
+      setAgentLoading(false)
+    }
+  }, [selectedAgent, agentInput, genre, platform, selectedProjectId, characters, locations, toast])
+
+  const generateContent = useCallback(async () => {
+    if (!writingContent.trim()) return
+    setWritingLoading(true)
+    try {
+      const response = await fetch('/api/continue', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text: writingContent,
+          style: '续写',
+          max_length: 800,
+          temperature: 0.7
+        }),
+      })
+      if (response.ok) {
+        const data = await response.json()
+        setWritingResult(data.content)
+        setWritingContent(writingContent + data.content)
+        toast('生成成功', 'success')
+      } else {
+        const err = await response.json()
+        toast(err.detail || '生成失败', 'error')
+      }
+    } catch (error) {
+      toast('生成失败: ' + error.message, 'error')
+    } finally {
+      setWritingLoading(false)
+    }
+  }, [writingContent, toast])
+
+  const getRandomInspiration = useCallback(async () => {
+    try {
+      const response = await fetch('/api/inspiration/random', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ count: 3 })
+      })
+      if (response.ok) {
+        const data = await response.json()
+        setSelectedSeeds(data.inspirations)
+        toast('灵感已生成', 'success')
+      }
+    } catch (error) {
+      toast('获取灵感失败: ' + error.message, 'error')
+    }
+  }, [toast])
+
+  const doMashup = useCallback(async () => {
+    if (selectedSeeds.length < 2) {
+      toast('请至少选择2个创意元素', 'warning')
+      return
+    }
+    try {
+      const response = await fetch('/api/inspiration/mashup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          seed1: selectedSeeds[0].keyword,
+          seed2: selectedSeeds[1].keyword,
+          seed3: selectedSeeds[2]?.keyword
+        })
+      })
+      if (response.ok) {
+        const data = await response.json()
+        setMashupResult(data)
+        toast('创意融合成功', 'success')
+      }
+    } catch (error) {
+      toast('融合失败: ' + error.message, 'error')
+    }
+  }, [selectedSeeds, toast])
+
+  const runWorkflowStage = useCallback(async (stageId) => {
+    setWorkflowLoading(true)
+    try {
+      const response = await fetch('/api/workflow', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          stage_id: stageId,
+          project_id: selectedProjectId,
+          input_data: {
+            content: writingContent,
+            genre,
+            platform,
+            characters: characters.slice(0, 5),
+            locations: locations.slice(0, 5),
+            previous_results: workflowResults
+          },
+          temperature: 0.7
+        }),
+      })
+      if (response.ok) {
+        const data = await response.json()
+        setWorkflowResults(prev => [...prev, data])
+        if (stageId === 2 && data.result?.chapter_content) {
+          setWritingContent(data.result.chapter_content)
+        }
+        if (stageId === 4 && data.result?.polished_content) {
+          setWritingContent(data.result.polished_content)
+        }
+        toast(`${WRITING_STAGES[stageId].title}完成`, 'success')
+      } else {
+        const err = await response.json()
+        toast(err.detail || '执行失败', 'error')
+      }
+    } catch (error) {
+      toast('执行失败: ' + error.message, 'error')
+    } finally {
+      setWorkflowLoading(false)
+    }
+  }, [selectedProjectId, writingContent, genre, platform, characters, locations, workflowResults, toast])
+
+  const handleSeedToggle = useCallback((seed) => {
+    setSelectedSeeds(prev => {
+      const exists = prev.find(s => s.keyword === seed.keyword)
+      if (exists) {
+        return prev.filter(s => s.keyword !== seed.keyword)
+      }
+      if (prev.length >= 3) {
+        toast('最多选择3个元素', 'warning')
+        return prev
+      }
+      return [...prev, seed]
+    })
+  }, [toast])
+
+  const tabs = [
+    { id: 'home', label: '首页', icon: LayoutGrid },
+    { id: 'writer', label: '写作', icon: PenTool },
+    { id: 'agent', label: 'Agent', icon: Brain },
+    { id: 'inspiration', label: '灵感', icon: Lightbulb },
+    { id: 'workflow', label: '流程', icon: ArrowRight },
+    { id: 'codex', label: '世界观', icon: Users },
+  ]
+
+  return (
+    <div className="pangu-full">
+      <ToastContainer toasts={toasts} onRemove={removeToast} />
+      
+      <header className="pangu-full-header">
+        <div className="pangu-full-header-left">
+          <div className="pangu-full-logo">
+            <BookOpen size={24} className="pangu-full-logo-icon" />
+            <span className="pangu-full-logo-text">盘古AI</span>
+          </div>
+          <nav className="pangu-full-nav">
+            {tabs.map((tab) => {
+              const Icon = tab.icon
+              return (
+                <button
+                  key={tab.id}
+                  className={`pangu-full-nav-item ${activeTab === tab.id ? 'pangu-full-nav-item-active' : ''}`}
+                  onClick={() => setActiveTab(tab.id)}
+                >
+                  <Icon size={18} />
+                  <span>{tab.label}</span>
+                </button>
+              )
+            })}
+          </nav>
+        </div>
+        <div className="pangu-full-header-right">
+          {selectedProjectId && (
+            <div className="pangu-full-project-info">
+              <span className="pangu-full-project-name">{currentProject?.name || '项目'}</span>
+            </div>
+          )}
+        </div>
+      </header>
+
+      <main className="pangu-full-main">
+        {activeTab === 'home' && <HomePanel 
+          projects={projects} 
+          onSelectProject={(p) => { setSelectedProjectId(p.id); setCurrentProject(p) }}
+          onCreateProject={createProject}
+          selectedProjectId={selectedProjectId}
+        />}
+
+        {activeTab === 'writer' && <WriterPanel 
+          content={writingContent}
+          onContentChange={setWritingContent}
+          onGenerate={generateContent}
+          loading={writingLoading}
+          genre={genre}
+          platform={platform}
+          onGenreChange={setGenre}
+          onPlatformChange={setPlatform}
+          selectedProjectId={selectedProjectId}
+        />}
+
+        {activeTab === 'agent' && <AgentPage 
+          context={{
+            projectDir: currentProject?.id || '',
+            onInsert: (content) => {
+              setWritingContent(content)
+            }
+          }}
+        />}
+
+        {activeTab === 'inspiration' && <InspirationPanel 
+          seeds={inspirationSeeds}
+          selectedSeeds={selectedSeeds}
+          onSeedToggle={handleSeedToggle}
+          onRandom={getRandomInspiration}
+          onMashup={doMashup}
+          mashupResult={mashupResult}
+          materialLibrary={materialLibrary}
+        />}
+
+        {activeTab === 'workflow' && <WorkflowPanel 
+          stages={WRITING_STAGES}
+          currentStage={workflowStage}
+          onStageSelect={setWorkflowStage}
+          onRunStage={runWorkflowStage}
+          loading={workflowLoading}
+          results={workflowResults}
+          content={writingContent}
+        />}
+
+        {activeTab === 'codex' && <CodexPanel 
+          characters={characters}
+          locations={locations}
+          onAddCharacter={(name, desc) => {
+            fetch(`/api/projects/${selectedProjectId}/characters`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name, description: desc })
+            }).then(() => loadProjectData(selectedProjectId))
+          }}
+          onAddLocation={(name, desc) => {
+            fetch(`/api/projects/${selectedProjectId}/locations`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name, description: desc })
+            }).then(() => loadProjectData(selectedProjectId))
+          }}
+          selectedProjectId={selectedProjectId}
+        />}
+      </main>
+
+      <style>{`
+        .pangu-full {
+          min-height: 100vh;
+          background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%);
+          color: #fff;
+        }
+        
+        .pangu-full-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 12px 24px;
+          background: rgba(255,255,255,0.05);
+          border-bottom: 1px solid rgba(255,255,255,0.1);
+          position: sticky;
+          top: 0;
+          z-index: 100;
+        }
+        
+        .pangu-full-header-left {
+          display: flex;
+          align-items: center;
+          gap: 24px;
+        }
+        
+        .pangu-full-logo {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+        
+        .pangu-full-logo-icon {
+          color: #8b5cf6;
+        }
+        
+        .pangu-full-logo-text {
+          font-size: 1.3rem;
+          font-weight: 700;
+          background: linear-gradient(135deg, #8b5cf6, #6366f1);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+        }
+        
+        .pangu-full-nav {
+          display: flex;
+          gap: 4px;
+        }
+        
+        .pangu-full-nav-item {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 8px 16px;
+          border-radius: 8px;
+          background: transparent;
+          border: none;
+          color: #9ca3af;
+          cursor: pointer;
+          transition: all 0.3s;
+          font-size: 0.9rem;
+        }
+        
+        .pangu-full-nav-item:hover {
+          background: rgba(255,255,255,0.05);
+          color: #fff;
+        }
+        
+        .pangu-full-nav-item-active {
+          background: rgba(139,92,246,0.15);
+          color: #a78bfa;
+        }
+        
+        .pangu-full-header-right {
+          display: flex;
+          align-items: center;
+          gap: 16px;
+        }
+        
+        .pangu-full-project-info {
+          padding: 6px 14px;
+          background: rgba(74,158,255,0.15);
+          border-radius: 20px;
+        }
+        
+        .pangu-full-project-name {
+          color: #60a5fa;
+          font-size: 0.85rem;
+        }
+        
+        .pangu-full-main {
+          padding: 24px;
+          max-width: 1400px;
+          margin: 0 auto;
+        }
+        
+        .panel-header {
+          margin-bottom: 24px;
+        }
+        
+        .panel-title {
+          font-size: 1.5rem;
+          font-weight: 700;
+          margin: 0 0 8px;
+          background: linear-gradient(135deg, #fff, #9ca3af);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+        }
+        
+        .panel-subtitle {
+          color: #9ca3af;
+          font-size: 0.9rem;
+          margin: 0;
+        }
+        
+        .card {
+          background: rgba(255,255,255,0.05);
+          border-radius: 16px;
+          padding: 20px;
+          border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          padding: 10px 20px;
+          border-radius: 10px;
+          font-size: 0.9rem;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.3s;
+          border: none;
+        }
+        
+        .btn-primary {
+          background: linear-gradient(135deg, #8b5cf6, #6366f1);
+          color: white;
+        }
+        
+        .btn-primary:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 4px 15px rgba(139,92,246,0.4);
+        }
+        
+        .btn-primary:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+          transform: none;
+        }
+        
+        .btn-secondary {
+          background: rgba(255,255,255,0.1);
+          color: white;
+          border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .btn-secondary:hover {
+          background: rgba(255,255,255,0.15);
+        }
+        
+        .spinner {
+          animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+          to { transform: rotate(360deg); }
+        }
+        
+        .grid {
+          display: grid;
+          gap: 16px;
+        }
+        
+        .grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .grid-4 { grid-template-columns: repeat(4, 1fr); }
+        
+        @media (max-width: 1024px) {
+          .grid-3 { grid-template-columns: repeat(2, 1fr); }
+          .grid-4 { grid-template-columns: repeat(2, 1fr); }
+        }
+        
+        @media (max-width: 640px) {
+          .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+        }
+      `}</style>
+    </div>
+  )
+}
+
+function HomePanel({ projects, onSelectProject, onCreateProject, selectedProjectId }) {
+  const [showCreateModal, setShowCreateModal] = useState(false)
+  const [projectName, setProjectName] = useState('')
+  const [projectDesc, setProjectDesc] = useState('')
+
+  return (
+    <div>
+      <div className="panel-header">
+        <h1 className="panel-title">欢迎来到盘古AI</h1>
+        <p className="panel-subtitle">智能写作助手，全流程辅助你的创作之旅</p>
+      </div>
+
+      <div className="grid grid-2" style={{ marginBottom: '24px' }}>
+        <div className="card" style={{ background: 'linear-gradient(135deg, rgba(139,92,246,0.15), rgba(99,102,241,0.1))', borderColor: 'rgba(139,92,246,0.3)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+            <div style={{ width: '60px', height: '60px', background: 'rgba(139,92,246,0.2)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Brain size={32} style={{ color: '#a78bfa' }} />
+            </div>
+            <div>
+              <h3 style={{ margin: '0 0 4px', fontSize: '1.2rem' }}>5大创作Agent</h3>
+              <p style={{ margin: '0', color: '#9ca3af', fontSize: '0.9rem' }}>架构师、写作助手、编辑、守护者、风格顾问</p>
+            </div>
+          </div>
+        </div>
+        
+        <div className="card" style={{ background: 'linear-gradient(135deg, rgba(74,222,128,0.15), rgba(34,197,94,0.1))', borderColor: 'rgba(74,222,128,0.3)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+            <div style={{ width: '60px', height: '60px', background: 'rgba(74,222,128,0.2)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Puzzle size={32} style={{ color: '#4ade80' }} />
+            </div>
+            <div>
+              <h3 style={{ margin: '0 0 4px', fontSize: '1.2rem' }}>灵感引擎</h3>
+              <p style={{ margin: '0', color: '#9ca3af', fontSize: '0.9rem' }}>随机生成、创意融合、素材库</p>
+            </div>
+          </div>
+        </div>
+        
+        <div className="card" style={{ background: 'linear-gradient(135deg, rgba(74,158,255,0.15), rgba(59,130,246,0.1))', borderColor: 'rgba(74,158,255,0.3)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+            <div style={{ width: '60px', height: '60px', background: 'rgba(74,158,255,0.2)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <ArrowRight size={32} style={{ color: '#60a5fa' }} />
+            </div>
+            <div>
+              <h3 style={{ margin: '0 0 4px', fontSize: '1.2rem' }}>W0-W5工作流</h3>
+              <p style={{ margin: '0', color: '#9ca3af', fontSize: '0.9rem' }}>主旨锚定→设定→初稿→质检→精修→导出</p>
+            </div>
+          </div>
+        </div>
+        
+        <div className="card" style={{ background: 'linear-gradient(135deg, rgba(251,191,36,0.15), rgba(245,158,11,0.1))', borderColor: 'rgba(251,191,36,0.3)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+            <div style={{ width: '60px', height: '60px', background: 'rgba(251,191,36,0.2)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Award size={32} style={{ color: '#fbbf24' }} />
+            </div>
+            <div>
+              <h3 style={{ margin: '0 0 4px', fontSize: '1.2rem' }}>智能续写</h3>
+              <p style={{ margin: '0', color: '#9ca3af', fontSize: '0.9rem' }}>AI驱动，风格自适应，一键成文</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="card">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+          <h2 style={{ margin: '0', fontSize: '1.3rem' }}>我的项目</h2>
+          <button className="btn btn-primary" onClick={() => setShowCreateModal(true)}>
+            <Plus size={18} />
+            <span>新建项目</span>
+          </button>
+        </div>
+        
+        {projects.length === 0 ? (
+          <div style={{ textAlign: 'center', padding: '40px' }}>
+            <BookOpen size={48} style={{ color: '#6b7280', marginBottom: '16px' }} />
+            <p style={{ color: '#9ca3af' }}>还没有项目，点击上方按钮创建你的第一个项目</p>
+          </div>
+        ) : (
+          <div className="grid grid-3">
+            {projects.map((project) => (
+              <div
+                key={project.id}
+                className={`card ${selectedProjectId === project.id ? 'project-card-active' : ''}`}
+                onClick={() => onSelectProject(project)}
+                style={{ cursor: 'pointer', transition: 'all 0.3s' }}
+              >
+                <h3 style={{ margin: '0 0 8px', fontSize: '1.1rem' }}>{project.name}</h3>
+                <p style={{ margin: '0 0 12px', color: '#9ca3af', fontSize: '0.85rem' }}>{project.description || '暂无描述'}</p>
+                <div style={{ display: 'flex', gap: '12px', fontSize: '0.8rem', color: '#6b7280' }}>
+                  <span>{project.currentWordCount || 0} 字</span>
+                  <span>{project.genre || '未知题材'}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {showCreateModal && (
+        <div className="modal-overlay" onClick={() => setShowCreateModal(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <h2 style={{ margin: '0 0 20px', fontSize: '1.4rem' }}>新建项目</h2>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div>
+                <label style={{ display: 'block', marginBottom: '6px', color: '#9ca3af', fontSize: '0.85rem' }}>项目名称</label>
+                <input
+                  type="text"
+                  value={projectName}
+                  onChange={(e) => setProjectName(e.target.value)}
+                  placeholder="输入项目名称"
+                  style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.15)', color: '#fff', fontSize: '0.9rem', boxSizing: 'border-box' }}
+                />
+              </div>
+              <div>
+                <label style={{ display: 'block', marginBottom: '6px', color: '#9ca3af', fontSize: '0.85rem' }}>项目描述</label>
+                <textarea
+                  value={projectDesc}
+                  onChange={(e) => setProjectDesc(e.target.value)}
+                  placeholder="输入项目描述"
+                  rows={3}
+                  style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.15)', color: '#fff', fontSize: '0.9rem', boxSizing: 'border-box', resize: 'vertical' }}
+                />
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: '12px', marginTop: '24px', justifyContent: 'flex-end' }}>
+              <button className="btn btn-secondary" onClick={() => setShowCreateModal(false)}>取消</button>
+              <button className="btn btn-primary" onClick={() => { onCreateProject(projectName, projectDesc); setShowCreateModal(false); setProjectName(''); setProjectDesc(''); }} disabled={!projectName.trim()}>创建</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <style>{`
+        .project-card-active {
+          border-color: #8b5cf6 !important;
+          background: rgba(139,92,246,0.1) !important;
+        }
+        
+        .modal-overlay {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: rgba(0,0,0,0.7);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          z-index: 1000;
+        }
+        
+        .modal-content {
+          background: #1a1a2e;
+          padding: 30px;
+          border-radius: 16px;
+          width: 90%;
+          max-width: 480px;
+          border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .modal-content input:focus, .modal-content textarea:focus {
+          outline: none;
+          border-color: #8b5cf6;
+        }
+      `}</style>
+    </div>
+  )
+}
+
+function WriterPanel({ content, onContentChange, onGenerate, loading, genre, platform, onGenreChange, onPlatformChange, selectedProjectId }) {
+  const quickActions = [
+    { label: '续写', icon: FileText, action: '续写当前内容' },
+    { label: '扩写', icon: Expand, action: '扩写这段描述' },
+    { label: '人物', icon: Users, action: '描写这个人物' },
+    { label: '场景', icon: MapPin, action: '描写这个场景' },
+    { label: '对话', icon: MessageCircle, action: '编写对话' },
+    { label: '大纲', icon: List, action: '生成章节大纲' },
+    { label: '润色', icon: Sparkles, action: '润色文笔' },
+  ]
+
+  return (
+    <div>
+      <div className="panel-header">
+        <h1 className="panel-title">写作中心</h1>
+        <p className="panel-subtitle">AI驱动，智能续写，一键成文</p>
+      </div>
+
+      <div className="card" style={{ marginBottom: '20px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+          {quickActions.map((action, idx) => {
+            const Icon = action.icon
+            return (
+              <button
+                key={idx}
+                className="btn btn-secondary"
+                onClick={() => onContentChange(content + `\n\n【${action.action}】`)}
+                style={{ padding: '8px 14px', fontSize: '0.85rem' }}
+              >
+                <Icon size={16} />
+                <span>{action.label}</span>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      <div className="grid grid-3">
+        <div className="card">
+          <h3 style={{ margin: '0 0 16px', fontSize: '1.1rem' }}>设置</h3>
+          
+          <div style={{ marginBottom: '20px' }}>
+            <label style={{ display: 'block', marginBottom: '10px', color: '#9ca3af', fontSize: '0.85rem' }}>小说题材</label>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+              {GENRES.map((g) => (
+                <button
+                  key={g.id}
+                  className={`btn btn-secondary ${genre === g.id ? 'setting-active' : ''}`}
+                  onClick={() => onGenreChange(g.id)}
+                  style={{ padding: '6px 12px', fontSize: '0.8rem' }}
+                >
+                  {g.name}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label style={{ display: 'block', marginBottom: '10px', color: '#9ca3af', fontSize: '0.85rem' }}>发布平台</label>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+              {PLATFORMS.map((p) => (
+                <button
+                  key={p.id}
+                  className={`btn btn-secondary ${platform === p.id ? 'setting-active' : ''}`}
+                  onClick={() => onPlatformChange(p.id)}
+                  style={{ padding: '6px 12px', fontSize: '0.8rem' }}
+                  title={p.rule}
+                >
+                  {p.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="card" style={{ gridColumn: 'span 2' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+            <h3 style={{ margin: '0', fontSize: '1.1rem' }}>编辑区域</h3>
+            <span style={{ color: '#6b7280', fontSize: '0.85rem' }}>{content.length} 字</span>
+          </div>
+          <textarea
+            value={content}
+            onChange={(e) => onContentChange(e.target.value)}
+            placeholder="开始写作...输入你的故事，或者点击上方快捷按钮"
+            rows={20}
+            style={{ width: '100%', padding: '16px', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.15)', color: '#e5e7eb', fontSize: '1rem', fontFamily: 'inherit', lineHeight: '1.7', resize: 'vertical', boxSizing: 'border-box' }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '16px' }}>
+            <button className="btn btn-secondary">
+              <Save size={16} />
+              <span>保存</span>
+            </button>
+            <button className="btn btn-primary" onClick={onGenerate} disabled={loading || !content.trim()}>
+              {loading ? (
+                <>
+                  <Loader2 size={16} className="spinner" />
+                  <span>生成中...</span>
+                </>
+              ) : (
+                <>
+                  <Zap size={16} />
+                  <span>AI续写</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <style>{`
+        .setting-active {
+          background: rgba(139,92,246,0.2) !important;
+          border-color: #8b5cf6 !important;
+          color: #a78bfa !important;
+        }
+        
+        textarea:focus {
+          outline: none;
+          border-color: #8b5cf6;
+          box-shadow: 0 0 0 3px rgba(139,92,246,0.1);
+        }
+      `}</style>
+    </div>
+  )
+}
+
+function AgentPanel({ agents, selectedAgent, onSelectAgent, input, onInputChange, output, loading, onCallAgent, history, genre, platform, onGenreChange, onPlatformChange }) {
+  return (
+    <div>
+      <div className="panel-header">
+        <h1 className="panel-title">创作Agent</h1>
+        <p className="panel-subtitle">5大AI创作Agent，全流程辅助写作</p>
+      </div>
+
+      {!selectedAgent ? (
+        <div className="grid grid-3">
+          {agents.map((agent) => {
+            const Icon = agent.icon
+            return (
+              <div
+                key={agent.id}
+                className="card"
+                onClick={() => onSelectAgent(agent)}
+                style={{ cursor: 'pointer', transition: 'all 0.3s' }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                  <div style={{ width: '50px', height: '50px', background: `${agent.color}20`, borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
+                    <Icon size={24} style={{ color: agent.color }} />
+                  </div>
+                  <div>
+                    <h3 style={{ margin: '0 0 4px', fontSize: '1.1rem' }}>{agent.name}</h3>
+                    <p style={{ margin: '0', color: agent.color, fontSize: '0.8rem' }}>{agent.role}</p>
+                    <p style={{ margin: '6px 0 0', color: '#9ca3af', fontSize: '0.85rem' }}>{agent.desc}</p>
+                  </div>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      ) : (
+        <div className="card">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '24px', paddingBottom: '20px', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+            <button className="btn btn-secondary" onClick={() => onSelectAgent(null)}>
+              <ArrowLeft size={16} />
+              <span>返回选择</span>
+            </button>
+            <div style={{ width: '40px', height: '40px', background: `${selectedAgent.color}20`, borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              {(() => { const Icon = selectedAgent.icon; return <Icon size={20} style={{ color: selectedAgent.color }} /> })()}
+            </div>
+            <div>
+              <h3 style={{ margin: '0 0 4px', fontSize: '1.2rem' }}>{selectedAgent.name}</h3>
+              <p style={{ margin: '0', color: '#9ca3af' }}>{selectedAgent.desc}</p>
+            </div>
+          </div>
+
+          <div className="grid grid-3">
+            <div>
+              <label style={{ display: 'block', marginBottom: '8px', color: '#9ca3af', fontSize: '0.85rem' }}>题材</label>
+              <select
+                value={genre}
+                onChange={(e) => onGenreChange(e.target.value)}
+                style={{ width: '100%', padding: '8px', borderRadius: '8px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.15)', color: '#fff', fontSize: '0.9rem' }}
+              >
+                {GENRES.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+              </select>
+            </div>
+            <div>
+              <label style={{ display: 'block', marginBottom: '8px', color: '#9ca3af', fontSize: '0.85rem' }}>平台</label>
+              <select
+                value={platform}
+                onChange={(e) => onPlatformChange(e.target.value)}
+                style={{ width: '100%', padding: '8px', borderRadius: '8px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.15)', color: '#fff', fontSize: '0.9rem' }}
+              >
+                {PLATFORMS.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
+            </div>
+            <div />
+          </div>
+
+          <div style={{ margin: '20px 0' }}>
+            <label style={{ display: 'block', marginBottom: '8px', color: '#9ca3af', fontSize: '0.85rem' }}>输入内容</label>
+            <textarea
+              value={input}
+              onChange={(e) => onInputChange(e.target.value)}
+              placeholder={selectedAgent.id === 'architect' ? '请输入故事创意或关键词...' : '请粘贴需要处理的内容...'}
+              rows={6}
+              style={{ width: '100%', padding: '12px', borderRadius: '10px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.15)', color: '#e5e7eb', fontSize: '0.95rem', fontFamily: 'inherit', lineHeight: '1.6', resize: 'vertical', boxSizing: 'border-box' }}
+            />
+          </div>
+
+          <button className="btn btn-primary" onClick={onCallAgent} disabled={loading || !input.trim()} style={{ width: '100%', padding: '14px' }}>
+            {loading ? (
+              <>
+                <Loader2 size={18} className="spinner" />
+                <span>正在生成...</span>
+              </>
+            ) : (
+              <>
+                <Play size={18} />
+                <span>开始创作</span>
+              </>
+            )}
+          </button>
+
+          {output && (
+            <div style={{ marginTop: '24px', padding: '20px', background: 'rgba(255,255,255,0.03)', borderRadius: '12px' }}>
+              <h4 style={{ margin: '0 0 12px', color: '#a78bfa' }}>创作结果</h4>
+              {output.title && (
+                <div style={{ marginBottom: '16px' }}>
+                  <h5 style={{ margin: '0 0 8px', fontSize: '1.2rem' }}>{output.title}</h5>
+                  {output.genre && <span style={{ padding: '4px 10px', background: 'rgba(139,92,246,0.15)', borderRadius: '8px', color: '#a78bfa', fontSize: '0.8rem' }}>题材: {output.genre}</span>}
+                </div>
+              )}
+              {output.chapter_content && (
+                <div style={{ color: '#e5e7eb', lineHeight: '1.8', whiteSpace: 'pre-wrap' }}>{output.chapter_content}</div>
+              )}
+              {output.revised_content && (
+                <div style={{ color: '#e5e7eb', lineHeight: '1.8', whiteSpace: 'pre-wrap' }}>{output.revised_content}</div>
+              )}
+              {output.polished_content && (
+                <div style={{ color: '#e5e7eb', lineHeight: '1.8', whiteSpace: 'pre-wrap' }}>{output.polished_content}</div>
+              )}
+              {output.raw_content && (
+                <div style={{ color: '#e5e7eb', lineHeight: '1.8', whiteSpace: 'pre-wrap' }}>{output.raw_content}</div>
+              )}
+              {output.status && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
+                  {output.status === 'PASS' ? <CheckCircle size={20} style={{ color: '#4ade80' }} /> : <AlertTriangle size={20} style={{ color: '#fbbf24' }} />}
+                  <span style={{ fontSize: '1.1rem', fontWeight: '600', color: output.status === 'PASS' ? '#4ade80' : '#fbbf24' }}>{output.status}</span>
+                </div>
+              )}
+              {output.style_analysis && (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '12px', marginBottom: '16px' }}>
+                  {Object.entries(output.style_analysis).map(([key, value]) => (
+                    <div key={key} style={{ background: 'rgba(255,255,255,0.05)', padding: '10px', borderRadius: '8px', textAlign: 'center' }}>
+                      <div style={{ color: '#9ca3af', fontSize: '0.75rem' }}>{key}</div>
+                      <div style={{ color: '#fff', fontSize: '1rem', fontWeight: '600' }}>{value}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {history.length > 0 && (
+            <div style={{ marginTop: '24px' }}>
+              <h4 style={{ margin: '0 0 12px', color: '#9ca3af', fontSize: '0.9rem' }}>创作历史</h4>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                {history.map((item, idx) => (
+                  <div key={idx} style={{ padding: '6px 14px', background: 'rgba(255,255,255,0.05)', borderRadius: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <div style={{ width: '24px', height: '24px', background: `${item.agent.color}20`, borderRadius: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      {(() => { const Icon = item.agent.icon; return <Icon size={14} style={{ color: item.agent.color }} /> })()}
+                    </div>
+                    <span style={{ color: '#fff', fontSize: '0.85rem' }}>{item.agent.name}</span>
+                    <span style={{ color: '#6b7280', fontSize: '0.75rem' }}>{item.time}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      <style>{`
+        textarea:focus {
+          outline: none;
+          border-color: #8b5cf6;
+        }
+        select:focus {
+          outline: none;
+          border-color: #8b5cf6;
+        }
+      `}</style>
+    </div>
+  )
+}
+
+function InspirationPanel({ seeds, selectedSeeds, onSeedToggle, onRandom, onMashup, mashupResult, materialLibrary }) {
+  const [activeCategory, setActiveCategory] = useState('all')
+
+  const filteredSeeds = activeCategory === 'all' ? seeds : seeds.filter(s => s.category === activeCategory)
+
+  return (
+    <div>
+      <div className="panel-header">
+        <h1 className="panel-title">灵感引擎</h1>
+        <p className="panel-subtitle">探索创意元素，融合独特故事概念</p>
+      </div>
+
+      <div className="grid grid-3">
+        <div className="card">
+          <h3 style={{ margin: '0 0 16px', fontSize: '1.1rem' }}>创意元素</h3>
+          
+          <div style={{ display: 'flex', gap: '6px', marginBottom: '16px' }}>
+            <button
+              className={`btn btn-secondary ${activeCategory === 'all' ? 'setting-active' : ''}`}
+              onClick={() => setActiveCategory('all')}
+              style={{ padding: '6px 12px', fontSize: '0.8rem' }}
+            >全部</button>
+            {INSPIRATION_CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                className={`btn btn-secondary ${activeCategory === cat ? 'setting-active' : ''}`}
+                onClick={() => setActiveCategory(cat)}
+                style={{ padding: '6px 12px', fontSize: '0.8rem' }}
+              >{cat}</button>
+            ))}
+          </div>
+
+          <div style={{ maxHeight: '300px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            {filteredSeeds.map((seed) => (
+              <button
+                key={seed.keyword}
+                className={`btn btn-secondary ${selectedSeeds.find(s => s.keyword === seed.keyword) ? 'setting-active' : ''}`}
+                onClick={() => onSeedToggle(seed)}
+                style={{ padding: '8px 12px', textAlign: 'left', fontSize: '0.85rem' }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span>{seed.keyword}</span>
+                  <span style={{ color: '#6b7280', fontSize: '0.7rem' }}>{seed.category}</span>
+                </div>
+                <div style={{ color: '#9ca3af', fontSize: '0.75rem', marginTop: '4px' }}>{seed.desc}</div>
+              </button>
+            ))}
+          </div>
+
+          <div style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
+            <button className="btn btn-secondary" onClick={onRandom}>
+              <RefreshCw size={16} />
+              <span>随机</span>
+            </button>
+            <button className="btn btn-primary" onClick={onMashup} disabled={selectedSeeds.length < 2}>
+              <Puzzle size={16} />
+              <span>融合</span>
+            </button>
+          </div>
+
+          {selectedSeeds.length > 0 && (
+            <div style={{ marginTop: '16px', padding: '12px', background: 'rgba(139,92,246,0.1)', borderRadius: '8px' }}>
+              <div style={{ color: '#a78bfa', fontSize: '0.85rem', marginBottom: '8px' }}>已选元素 ({selectedSeeds.length}/3)</div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                {selectedSeeds.map((seed) => (
+                  <span key={seed.keyword} style={{ padding: '4px 10px', background: 'rgba(139,92,246,0.2)', borderRadius: '6px', color: '#a78bfa', fontSize: '0.8rem' }}>{seed.keyword}</span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="card" style={{ gridColumn: 'span 2' }}>
+          <h3 style={{ margin: '0 0 16px', fontSize: '1.1rem' }}>创意融合结果</h3>
+          
+          {mashupResult ? (
+            <div>
+              <div style={{ padding: '12px', background: 'rgba(139,92,246,0.1)', borderRadius: '8px', marginBottom: '16px' }}>
+                <span style={{ color: '#a78bfa', fontSize: '0.85rem' }}>{mashupResult.concept}</span>
+              </div>
+              <h4 style={{ margin: '0 0 8px', fontSize: '1.2rem' }}>{mashupResult.title}</h4>
+              <p style={{ margin: '0 0 16px', color: '#e5e7eb', lineHeight: '1.7' }}>{mashupResult.description}</p>
+              {mashupResult.outline && (
+                <div>
+                  <h5 style={{ margin: '0 0 10px', color: '#9ca3af', fontSize: '0.9rem' }}>章节大纲</h5>
+                  <ul style={{ margin: '0', paddingLeft: '20px' }}>
+                    {mashupResult.outline.map((item, idx) => (
+                      <li key={idx} style={{ color: '#d1d5db', marginBottom: '6px' }}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div style={{ textAlign: 'center', padding: '60px 20px', color: '#6b7280' }}>
+              <Puzzle size={48} style={{ marginBottom: '16px', opacity: '0.5' }} />
+              <p>选择2-3个创意元素，点击融合按钮生成独特故事概念</p>
+            </div>
+          )}
+        </div>
+
+        <div className="card" style={{ gridColumn: 'span 3' }}>
+          <h3 style={{ margin: '0 0 16px', fontSize: '1.1rem' }}>素材库</h3>
+          <div className="grid grid-4">
+            {materialLibrary.map((category) => (
+              <div key={category.category} style={{ background: 'rgba(255,255,255,0.03)', padding: '14px', borderRadius: '10px' }}>
+                <div style={{ color: '#a78bfa', fontSize: '0.9rem', marginBottom: '10px', fontWeight: '600' }}>{category.category}</div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                  {category.items.slice(0, 6).map((item) => (
+                    <span key={item} style={{ padding: '3px 8px', background: 'rgba(255,255,255,0.05)', borderRadius: '6px', color: '#9ca3af', fontSize: '0.75rem' }}>{item}</span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <style>{`
+        .setting-active {
+          background: rgba(139,92,246,0.2) !important;
+          border-color: #8b5cf6 !important;
+          color: #a78bfa !important;
+        }
+      `}</style>
+    </div>
+  )
+}
+
+function WorkflowPanel({ stages, currentStage, onStageSelect, onRunStage, loading, results, content }) {
+  return (
+    <div>
+      <div className="panel-header">
+        <h1 className="panel-title">写作流程</h1>
+        <p className="panel-subtitle">W0-W5完整工作流，一步步完成你的作品</p>
+      </div>
+
+      <div className="card" style={{ marginBottom: '20px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          {stages.map((stage, idx) => {
+            const Icon = stage.icon
+            const isCompleted = results.find(r => r.stage_id === stage.id)
+            const isActive = currentStage === stage.id
+            
+            return (
+              <div key={stage.id} style={{ display: 'flex', alignItems: 'center' }}>
+                <button
+                  onClick={() => onStageSelect(stage.id)}
+                  className={`btn ${isActive ? 'btn-primary' : isCompleted ? 'btn-secondary' : 'btn-secondary'}`}
+                  style={{ padding: '12px 16px', flexDirection: 'column', gap: '4px' }}
+                >
+                  <Icon size={20} />
+                  <span style={{ fontSize: '0.85rem' }}>{stage.name}</span>
+                </button>
+                {idx < stages.length - 1 && (
+                  <div style={{ width: '40px', height: '2px', background: isCompleted ? '#4ade80' : '#374151', margin: '0 4px' }} />
+                )}
+              </div>
+            )
+          })}
+        </div>
+      </div>
+
+      <div className="grid grid-2">
+        <div className="card">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+            {(() => { const Icon = stages[currentStage].icon; return <Icon size={28} style={{ color: '#8b5cf6' }} /> })()}
+            <div>
+              <h3 style={{ margin: '0 0 4px', fontSize: '1.2rem' }}>{stages[currentStage].title}</h3>
+              <p style={{ margin: '0', color: '#9ca3af', fontSize: '0.9rem' }}>{stages[currentStage].desc}</p>
+            </div>
+          </div>
+
+          <div style={{ marginBottom: '20px' }}>
+            <label style={{ display: 'block', marginBottom: '8px', color: '#9ca3af', fontSize: '0.85rem' }}>输入内容</label>
+            <textarea
+              value={content}
+              onChange={() => {}}
+              readOnly
+              rows={8}
+              style={{ width: '100%', padding: '12px', borderRadius: '10px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.1)', color: '#9ca3af', fontSize: '0.9rem', fontFamily: 'inherit', lineHeight: '1.6', resize: 'vertical', boxSizing: 'border-box' }}
+            />
+          </div>
+
+          <button className="btn btn-primary" onClick={() => onRunStage(currentStage)} disabled={loading}>
+            {loading ? (
+              <>
+                <Loader2 size={18} className="spinner" />
+                <span>执行中...</span>
+              </>
+            ) : (
+              <>
+                <Play size={18} />
+                <span>执行 {stages[currentStage].name}</span>
+              </>
+            )}
+          </button>
+
+          {currentStage < stages.length - 1 && (
+            <button className="btn btn-secondary" onClick={() => onStageSelect(currentStage + 1)} style={{ width: '100%', marginTop: '10px' }}>
+              <ArrowRight size={16} />
+              <span>跳到下一步</span>
+            </button>
+          )}
+        </div>
+
+        <div className="card">
+          <h3 style={{ margin: '0 0 16px', fontSize: '1.1rem' }}>流程结果</h3>
+          
+          {results.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '40px', color: '#6b7280' }}>
+              <FileText size={36} style={{ marginBottom: '12px', opacity: '0.5' }} />
+              <p>暂无流程结果，点击左侧按钮开始执行</p>
+            </div>
+          ) : (
+            <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
+              {results.map((result, idx) => {
+                const stage = stages.find(s => s.id === result.stage_id)
+                return (
+                  <div key={idx} style={{ marginBottom: '16px', padding: '14px', background: 'rgba(255,255,255,0.03)', borderRadius: '10px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+                      <span style={{ padding: '4px 10px', background: 'rgba(139,92,246,0.15)', borderRadius: '6px', color: '#a78bfa', fontSize: '0.8rem' }}>{stage?.name}</span>
+                      <span style={{ color: '#9ca3af', fontSize: '0.85rem' }}>{stage?.title}</span>
+                    </div>
+                    <div style={{ color: '#e5e7eb', fontSize: '0.9rem', lineHeight: '1.6', whiteSpace: 'pre-wrap' }}>
+                      {result.result?.chapter_content || result.result?.polished_content || result.result?.analysis || '执行完成'}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function CodexPanel({ characters, locations, onAddCharacter, onAddLocation, selectedProjectId }) {
+  const [activeTab, setActiveTab] = useState('characters')
+  const [showAddModal, setShowAddModal] = useState(false)
+  const [itemName, setItemName] = useState('')
+  const [itemDesc, setItemDesc] = useState('')
+
+  const handleAdd = () => {
+    if (!itemName.trim()) return
+    if (activeTab === 'characters') {
+      onAddCharacter(itemName, itemDesc)
+    } else {
+      onAddLocation(itemName, itemDesc)
+    }
+    setShowAddModal(false)
+    setItemName('')
+    setItemDesc('')
+  }
+
+  return (
+    <div>
+      <div className="panel-header">
+        <h1 className="panel-title">世界观</h1>
+        <p className="panel-subtitle">管理角色和地点设定</p>
+      </div>
+
+      <div className="card">
+        <div style={{ display: 'flex', gap: '12px', marginBottom: '20px' }}>
+          <button
+            className={`btn ${activeTab === 'characters' ? 'btn-primary' : 'btn-secondary'}`}
+            onClick={() => setActiveTab('characters')}
+          >
+            <Users size={18} />
+            <span>角色</span>
+          </button>
+          <button
+            className={`btn ${activeTab === 'locations' ? 'btn-primary' : 'btn-secondary'}`}
+            onClick={() => setActiveTab('locations')}
+          >
+            <MapPin size={18} />
+            <span>地点</span>
+          </button>
+          <button className="btn btn-primary" onClick={() => setShowAddModal(true)}>
+            <Plus size={18} />
+            <span>新增</span>
+          </button>
+        </div>
+
+        {activeTab === 'characters' ? (
+          <div className="grid grid-3">
+            {characters.length === 0 ? (
+              <div style={{ gridColumn: 'span 3', textAlign: 'center', padding: '40px', color: '#6b7280' }}>
+                <Users size={48} style={{ marginBottom: '12px', opacity: '0.5' }} />
+                <p>暂无角色，点击上方按钮添加</p>
+              </div>
+            ) : (
+              characters.map((char) => (
+                <div key={char.id || char.name} className="card" style={{ padding: '14px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                    <h4 style={{ margin: '0', fontSize: '1rem' }}>{char.name}</h4>
+                    {char.gender && (
+                      <span style={{ padding: '3px 8px', background: 'rgba(74,158,255,0.15)', borderRadius: '6px', color: '#60a5fa', fontSize: '0.75rem' }}>{char.gender}</span>
+                    )}
+                  </div>
+                  <p style={{ margin: '0', color: '#9ca3af', fontSize: '0.85rem', lineHeight: '1.5' }}>{char.description || '暂无描述'}</p>
+                </div>
+              ))
+            )}
+          </div>
+        ) : (
+          <div className="grid grid-3">
+            {locations.length === 0 ? (
+              <div style={{ gridColumn: 'span 3', textAlign: 'center', padding: '40px', color: '#6b7280' }}>
+                <MapPin size={48} style={{ marginBottom: '12px', opacity: '0.5' }} />
+                <p>暂无地点，点击上方按钮添加</p>
+              </div>
+            ) : (
+              locations.map((loc) => (
+                <div key={loc.id || loc.name} className="card" style={{ padding: '14px' }}>
+                  <h4 style={{ margin: '0 0 8px', fontSize: '1rem' }}>{loc.name}</h4>
+                  <p style={{ margin: '0', color: '#9ca3af', fontSize: '0.85rem', lineHeight: '1.5' }}>{loc.description || '暂无描述'}</p>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+
+        {showAddModal && (
+          <div className="modal-overlay" onClick={() => setShowAddModal(false)}>
+            <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+              <h2 style={{ margin: '0 0 20px', fontSize: '1.4rem' }}>新增{activeTab === 'characters' ? '角色' : '地点'}</h2>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', marginBottom: '6px', color: '#9ca3af', fontSize: '0.85rem' }}>名称</label>
+                  <input
+                    type="text"
+                    value={itemName}
+                    onChange={(e) => setItemName(e.target.value)}
+                    placeholder={`输入${activeTab === 'characters' ? '角色' : '地点'}名称`}
+                    style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.15)', color: '#fff', fontSize: '0.9rem', boxSizing: 'border-box' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', marginBottom: '6px', color: '#9ca3af', fontSize: '0.85rem' }}>描述</label>
+                  <textarea
+                    value={itemDesc}
+                    onChange={(e) => setItemDesc(e.target.value)}
+                    placeholder={`输入${activeTab === 'characters' ? '角色' : '地点'}描述`}
+                    rows={4}
+                    style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.15)', color: '#fff', fontSize: '0.9rem', boxSizing: 'border-box', resize: 'vertical' }}
+                  />
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: '12px', marginTop: '24px', justifyContent: 'flex-end' }}>
+                <button className="btn btn-secondary" onClick={() => setShowAddModal(false)}>取消</button>
+                <button className="btn btn-primary" onClick={handleAdd} disabled={!itemName.trim()}>添加</button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <style>{`
+          .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+          }
+          .modal-content {
+            background: #1a1a2e;
+            padding: 30px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 480px;
+            border: 1px solid rgba(255,255,255,0.1);
+          }
+        `}</style>
+      </div>
+    </div>
+  )
+}

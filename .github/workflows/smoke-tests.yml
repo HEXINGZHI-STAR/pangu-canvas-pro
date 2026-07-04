@@ -1,0 +1,58 @@
+name: Server Smoke Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch: {}
+
+jobs:
+  smoke-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install Python dependencies
+        run: |
+          python -m venv venv
+          source venv/bin/activate
+          python -m pip install --upgrade pip
+          if [ -f server/requirements.txt ]; then
+            pip install -r server/requirements.txt
+          fi
+          pip install requests
+        shell: bash
+
+      - name: Start backend (uvicorn)
+        run: |
+          source venv/bin/activate
+          nohup uvicorn server.main:app --host 127.0.0.1 --port 8005 > server.log 2>&1 &
+          # wait for the server to be ready
+          for i in {1..30}; do
+            if curl -sS http://127.0.0.1:8005/ >/dev/null 2>&1; then
+              echo "server ready"
+              break
+            fi
+            sleep 1
+          done
+        shell: bash
+
+      - name: Run smoke tests
+        run: |
+          source venv/bin/activate
+          python server/tests/run_smoke.py
+        shell: bash
+
+      - name: Upload server logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-log
+          path: server.log
